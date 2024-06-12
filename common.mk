@@ -294,6 +294,7 @@ PRODUCT_PACKAGES += \
     SecureElementOverlayXiaomi \
     SystemUIOverlayXiaomi \
     TelephonyResXiaomi \
+    DeviceAsWebcamResXiaomi \
     WifiOverlayXiaomi
 
 # Pagesize
