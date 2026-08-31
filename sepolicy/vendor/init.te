@@ -15,6 +15,9 @@ set_prop(vendor_init, vendor_mitee_prop)
 set_prop(vendor_init, vendor_miface_prop)
 
 allow init same_process_hal_file:file execute;
+allow init system_file:file mounton;
+allow init vendor_configs_file:file mounton;
+allow init vendor_overlay_file:file mounton;
 allow init vendor_sysfs_perf:file rw_file_perms;
 allow vendor_init minidump_data_file:dir create_dir_perms;
 allow vendor_init minidump_data_file:file create_file_perms;
