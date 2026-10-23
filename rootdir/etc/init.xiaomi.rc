@@ -39,6 +39,7 @@ on init
 on post-fs-data
     mkdir /data/vendor/misc 01771 system system
     mkdir /data/vendor/misc/mi_fp 0770 system system
+    mkdir /data/vendor/video 0770 mediacodec system
 
     # ViPER4Android AIDL shared-memory channel
     mkdir /data/vendor/audiox 0777 audioserver audio
