@@ -42,7 +42,7 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.dlog
 internal class MiSoundController private constructor(
     private val context: Context
 ) {
-    private var miSoundEffect = MiSoundAudioEffect(EFFECT_PRIORITY, audioSession = 0)
+    private var miSoundEffect: MiSoundAudioEffect? = null
     private val audioManager = context.getSystemService(AudioManager::class.java)!!
     private val handler = Handler(context.mainLooper)
     private var settingsObserver: ContentObserver? = null
@@ -59,6 +59,12 @@ internal class MiSoundController private constructor(
     @Volatile
     private var current3dSurround: Int = DEFAULT_3D_SURROUND
 
+    // What was last pushed to the live effect instance. A playback event
+    // alone must not rewrite identical parameters into the HAL.
+    private var lastPushedEffect: MiSoundAudioEffect? = null
+    private var lastPushedMode = -1
+    private var lastPushed3d = -1
+
     // Re-apply the surround profile on every media session.
     private val playbackCallback = object : AudioPlaybackCallback() {
         override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
@@ -67,7 +73,7 @@ internal class MiSoundController private constructor(
             }
             dlog(TAG, "onPlaybackConfigChanged: isPlaying=$isPlaying")
             if (isPlaying) {
-                applyCurrentProfile(currentMode)
+                applyCurrentProfile(currentMode, force = false)
             }
         }
     }
@@ -190,8 +196,14 @@ internal class MiSoundController private constructor(
         if (sysValue != DEFAULT_ENABLED) {
             return sysValue == 1
         }
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(PREF_ENABLE, true)
+        // Credential-encrypted storage is not available before the first
+        // unlock (Direct Boot); fall back to the default then.
+        return try {
+            PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean(PREF_ENABLE, true)
+        } catch (t: IllegalStateException) {
+            true
+        }
     }
 
     /**
@@ -229,44 +241,67 @@ internal class MiSoundController private constructor(
      * it (another higher-priority app or the system re-claimed the session),
      * this builds a fresh one.
      */
-    private fun checkEffect() {
+    private fun checkEffect(): MiSoundAudioEffect {
+        val existing = miSoundEffect
         val alive = try {
-            miSoundEffect.hasControl()
+            existing?.hasControl() == true
         } catch (t: IllegalStateException) {
             // hasControl() throws if the native handle was already released
             // (e.g. a previous disable path called release()).
             false
         }
-        if (!alive) {
-            Log.w(TAG, "effect not alive or unowned, recreating")
-            try {
-                miSoundEffect.release()
-            } catch (t: Throwable) {
-                // already released
-            }
-            miSoundEffect = MiSoundAudioEffect(EFFECT_PRIORITY, audioSession = 0)
+        if (alive && existing != null) {
+            return existing
         }
+        Log.w(TAG, "effect not alive or unowned, recreating")
+        release()
+        return MiSoundAudioEffect(EFFECT_PRIORITY, audioSession = 0).also { miSoundEffect = it }
     }
 
-    private fun applyCurrentProfile(mode: Int) {
-        dlog(TAG, "applyCurrentProfile(mode=$mode)")
-        try {
+    private fun applyCurrentProfile(mode: Int, force: Boolean = true) {
+        dlog(TAG, "applyCurrentProfile(mode=$mode, force=$force)")
+        val effect = try {
             checkEffect()
-            miSoundEffect.superEffectProfile = mode
+        } catch (t: Throwable) {
+            Log.e(TAG, "applyCurrentProfile failed", t)
+            return
+        }
+        if (!force && effect === lastPushedEffect &&
+            mode == lastPushedMode && current3dSurround == lastPushed3d
+        ) {
+            dlog(TAG, "applyCurrentProfile: unchanged, skipping")
+            return
+        }
+        val profileApplied = try {
+            effect.superEffectProfile = mode
+            true
         } catch (t: Throwable) {
             // Don't let a transient audio HAL hiccup crash the boot receiver.
             Log.e(TAG, "applyCurrentProfile failed", t)
+            false
         }
         // Push the 3D surround toggle. Wrapped so a missing param id on a
         // future vendor blob doesn't tear down the rest of the pipeline.
-        applySubToggle(MISOUND_PARAM_3DSURROUND, current3dSurround, "3dSurround")
+        val surroundApplied = applySubToggle(effect, MISOUND_PARAM_3DSURROUND, current3dSurround, "3dSurround")
+        if (profileApplied && surroundApplied) {
+            lastPushedEffect = effect
+            lastPushedMode = mode
+            lastPushed3d = current3dSurround
+        }
     }
 
-    private fun applySubToggle(param: Int, value: Int, label: String) {
-        try {
-            miSoundEffect.setBooleanParam(param, value == 1)
+    private fun applySubToggle(
+        effect: MiSoundAudioEffect,
+        param: Int,
+        value: Int,
+        label: String,
+    ): Boolean {
+        return try {
+            effect.setBooleanParam(param, value == 1)
+            true
         } catch (t: Throwable) {
             Log.e(TAG, "applySubToggle($label) failed", t)
+            false
         }
     }
 
@@ -298,9 +333,12 @@ internal class MiSoundController private constructor(
 
     private fun release() {
         try {
-            miSoundEffect.release()
+            miSoundEffect?.release()
         } catch (t: Throwable) {
             // Effect was already released; nothing to do.
+        } finally {
+            miSoundEffect = null
+            lastPushedEffect = null
         }
     }
 
