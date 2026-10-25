@@ -172,25 +172,30 @@ class MiSoundSettingsFragment :
             summary = if (hint.isEmpty()) label else "$label\n$hint"
         }
 
-        // Following the screen rotation only makes sense for the built-in
-        // speakers; an unidentified output pauses processing altogether.
-        findPreference<SwitchPreferenceCompat>(EQ_AUTO_ROTATE_KEY)?.isEnabled = !external
-        for (key in listOf(
-            EQ_ENABLED_KEY, EQ_APPLY_EAR_KEY, EQ_APPLY_BOTTOM_KEY,
-            EQ_EDIT_EARPIECE_KEY, EQ_EDIT_BOTTOM_KEY,
-            EQ_RESET_EARPIECE_KEY, EQ_RESET_BOTTOM_KEY,
-            BASS_EARPIECE_KEY, BASS_BOTTOM_KEY,
-        )) {
-            findPreference<Preference>(key)?.isEnabled = known
-        }
-        findPreference<Preference>(EQ_FORGET_OUTPUT_KEY)?.isVisible = external && known
-
         // The toggles show the active profile's values, not the global ones.
         bindEqToggle(EQ_ENABLED_KEY)
         bindEqToggle(EQ_APPLY_EAR_KEY)
         bindEqToggle(EQ_APPLY_BOTTOM_KEY)
         bindEqToggle(EQ_AUTO_ROTATE_KEY)
         bindEqToggle(EQ_AUTO_SUSPEND_KEY)
+
+        val eqEnabled = eqSettings.enabled
+        val childrenEnabled = known && eqEnabled
+        // Following the screen rotation only makes sense for the built-in
+        // speakers; an unidentified output pauses processing altogether.
+        findPreference<Preference>(EQ_ENABLED_KEY)?.isEnabled = known
+        findPreference<SwitchPreferenceCompat>(EQ_AUTO_ROTATE_KEY)?.isEnabled =
+            !external && childrenEnabled
+        for (key in listOf(
+            EQ_APPLY_EAR_KEY, EQ_APPLY_BOTTOM_KEY,
+            EQ_EDIT_EARPIECE_KEY, EQ_EDIT_BOTTOM_KEY,
+            EQ_RESET_EARPIECE_KEY, EQ_RESET_BOTTOM_KEY,
+            BASS_EARPIECE_KEY, BASS_BOTTOM_KEY,
+        )) {
+            findPreference<Preference>(key)?.isEnabled = childrenEnabled
+        }
+        findPreference<Preference>(EQ_FORGET_OUTPUT_KEY)?.isVisible = external && known
+
         findPreference<Preference>(EQ_EDIT_EARPIECE_KEY)?.summary = eqSummary(0)
         findPreference<Preference>(EQ_EDIT_BOTTOM_KEY)?.summary = eqSummary(1)
         findPreference<Preference>(BASS_EARPIECE_KEY)?.summary = bassSummary(0)
@@ -361,6 +366,7 @@ class MiSoundSettingsFragment :
                 val s = eqSettings
                 s.enabled = newValue as Boolean
                 Log.d(TAG, "$EQ_ENABLED_KEY -> $newValue (profile=${s.profileId})")
+                refreshOutputState()
             }
             EQ_APPLY_EAR_KEY -> {
                 val s = eqSettings
@@ -380,6 +386,9 @@ class MiSoundSettingsFragment :
                     if (newValue as Boolean) 1 else 0,
                     UserHandle.USER_CURRENT,
                 )
+                if (preference.key == EQ_AUTO_SUSPEND_KEY) {
+                    refreshOutputState()
+                }
             }
         }
         return true
