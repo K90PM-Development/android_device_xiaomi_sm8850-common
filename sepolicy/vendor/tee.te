@@ -12,3 +12,7 @@ allow tee self:capability { chown dac_override setgid setuid };
 get_prop(tee, vendor_qvirtmgr_prop)
 get_prop(tee, vold_post_fs_data_prop)
 set_prop(tee, vendor_mitee_prop)
+
+allow tee boot_block_device:blk_file r_file_perms;
+allow tee vendor_gpt_block_device:blk_file r_file_perms;
+allow tee vendor_xbl_block_device:blk_file r_file_perms;
