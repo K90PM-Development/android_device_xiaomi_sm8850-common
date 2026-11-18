@@ -65,6 +65,7 @@ on fs
     chown root system /mnt/vendor/persist
     chmod 0771 /mnt/vendor/persist
     restorecon_recursive /mnt/vendor/persist
+    restorecon --force /mnt/vendor/persist/data/pfm/check.bin
     mkdir /mnt/vendor/persist/secnvm 0770 system system
     mkdir /mnt/vendor/persist/data 0700 system system
     # mount ext4 /dev/block/bootdevice/by-name/rescue /mnt/rescue noatime
@@ -439,6 +440,7 @@ on post-fs-data
     # use nv mac
     mkdir /data/vendor/mac_addr 0770 system wifi
     mkdir /mnt/vendor/persist/wlan 0770 system wifi
+    restorecon /mnt/vendor/persist/wlan
     chmod 0660 /dev/ir_spi
     chown system system /dev/ir_spi
     # add wlan log output path
