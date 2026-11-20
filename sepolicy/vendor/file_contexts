@@ -5,6 +5,7 @@
 
 # AVF
 /(odm|vendor/odm)/firmware_oemvm(/.*)?    u:object_r:vendor_vm_file:s0
+/(odm|vendor/odm)/firmware_qtvm(/.*)?     u:object_r:vendor_vm_file:s0
 
 # Battery
 /(vendor|system/vendor)/bin/batterysecret u:object_r:batterysecret_exec:s0
@@ -109,6 +110,7 @@
 /data/vendor/face(/.*)?                         u:object_r:face_vendor_data_file:s0
 
 # Mitee
+/(odm|vendor/odm)/bin/miteelog                  u:object_r:tee_exec:s0
 /(odm|vendor/odm)/bin/tee-supplicant            u:object_r:tee_exec:s0
 /data/vendor/mitee(/.*)?                        u:object_r:mitee_data_file:s0
 /dev/tee0                                       u:object_r:mitee_client_device:s0

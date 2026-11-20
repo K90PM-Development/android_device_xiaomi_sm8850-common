@@ -2,5 +2,11 @@
 allow vendor_init vendor_v4a_audio_data_file:dir create_dir_perms;
 allow vendor_init vendor_v4a_audio_data_file:file create_file_perms;
 
+# Mitee
 allow vendor_init migt_dev:chr_file getattr;
 allow vendor_init vendor_miev_device:chr_file getattr;
+
+set_prop(vendor_init, vendor_mitee_prop)
+allow vendor_init mitee_client_device:chr_file setattr;
+allow vendor_init { mitee_data_file mitee_sfs_file }:dir { create_dir_perms relabelto };
+allow vendor_init { mitee_data_file mitee_sfs_file }:file relabelto;
