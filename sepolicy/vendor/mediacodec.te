@@ -1,3 +1,6 @@
 hal_client_domain(mediacodec, vendor_hal_unsignedhexlp)
 
 allow mediacodec vendor_synx_device:chr_file rw_file_perms;
+
+# The vendor codec performance library reads the SoC name from this process.
+get_prop(mediacodec, vendor_soc_name_prop)

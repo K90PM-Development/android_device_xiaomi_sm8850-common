@@ -6,6 +6,8 @@ type hal_postprocservice_service, hal_service_type, service_manager_type;
 type hal_mivimessage_service, hal_service_type, service_manager_type;
 type vendor_sysfs_freq_qos, fs_type, sysfs_type;
 
+hal_client_domain(hal_camera_default, vendor_hal_unsignedhexlp)
+
 get_prop(hal_camera_default, ab_update_gki_prop)
 get_prop(hal_camera_default, adaptive_haptics_prop)
 get_prop(hal_camera_default, adbd_config_prop)
