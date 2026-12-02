@@ -77,4 +77,14 @@
     <string name="eq_route_paused_hint">Processing is paused for external outputs. Switch back to the built-in speakers and turn off \"Off while using headphones\" to use per-device settings.</string>
     <string name="eq_route_active_hint">Changes are saved for this device only. Left/right stay fixed when the screen rotates. New devices start with processing off and a flat profile.</string>
     <string name="eq_route_weak_hint">This device has no unique address, so it is identified by type and name. Identically named devices and passive wired headphones may share one profile.</string>
+
+    <!-- eSIM slot selection -->
+    <string name="esim_settings_title">eSIM</string>
+    <string name="esim_settings_summary">Select eSIM or the physical SIM in slot 2</string>
+    <string name="esim_enable_title">Use eSIM</string>
+    <string name="esim_enable_summary">SIM slot 2 uses the eSIM instead of the second SIM card in the tray</string>
+    <string name="esim_unavailable_summary">No switchable eSIM slot is currently available</string>
+    <string name="esim_in_use_title">eSIM in use</string>
+    <string name="esim_in_use_message">Turn off your eSIM profile in SIM settings before switching back to the physical SIM card</string>
+    <string name="esim_switch_failed">Could not switch SIM slot 2</string>
 </resources>

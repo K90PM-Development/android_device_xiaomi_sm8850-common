@@ -77,4 +77,14 @@
     <string name="eq_route_paused_hint">Для внешних выходов обработка приостановлена. Переключитесь на встроенные динамики и отключите параметр «Отключать при использовании наушников», чтобы использовать настройки для каждого устройства.</string>
     <string name="eq_route_active_hint">Изменения сохраняются только для этого устройства. Левый и правый каналы не меняются местами при повороте экрана. Новые устройства начинают с выключенной обработкой и плоским профилем.</string>
     <string name="eq_route_weak_hint">У этого устройства нет уникального адреса, поэтому оно определяется по типу и названию. Устройства с одинаковыми названиями и пассивные проводные наушники могут использовать один общий профиль.</string>
+
+    <!-- eSIM slot selection -->
+    <string name="esim_settings_title">eSIM</string>
+    <string name="esim_settings_summary">Выбор eSIM или физической SIM во втором слоте</string>
+    <string name="esim_enable_title">Использовать eSIM</string>
+    <string name="esim_enable_summary">Во втором слоте используется eSIM вместо физической SIM-карты</string>
+    <string name="esim_unavailable_summary">Переключаемый слот eSIM сейчас недоступен</string>
+    <string name="esim_in_use_title">eSIM используется</string>
+    <string name="esim_in_use_message">Отключите профиль eSIM в настройках SIM перед переходом на физическую SIM-карту</string>
+    <string name="esim_switch_failed">Не удалось переключить второй слот SIM</string>
 </resources>

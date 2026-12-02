@@ -11,6 +11,7 @@ android_app {
     platform_apis: true,
     privileged: true,
     system_ext_specific: true,
+    required: ["privapp-permissions-xiaomi-parts.xml"],
     static_libs: [
         "androidx.appcompat_appcompat",
         "androidx.core_core",
@@ -18,4 +19,11 @@ android_app {
         "org.lineageos.settings.resources",
         "vendor.xiaomi.hw.touchfeature-V1-java",
     ],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-xiaomi-parts.xml",
+    src: "permissions/privapp-permissions-xiaomi-parts.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
 }

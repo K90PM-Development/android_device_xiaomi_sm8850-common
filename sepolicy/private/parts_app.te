@@ -6,8 +6,15 @@ app_domain(parts_app)
 allow parts_app activity_service:service_manager find;
 allow parts_app activity_task_service:service_manager find;
 allow parts_app audio_service:service_manager find;
-allow parts_app netstats_service:service_manager find;
+allow parts_app autofill_service:service_manager find;
+allow parts_app content_capture_service:service_manager find;
 allow parts_app gpu_service:service_manager find;
+allow parts_app netstats_service:service_manager find;
+allow parts_app protolog_configuration_service:service_manager find;
+allow parts_app radio_service:service_manager find;
+allow parts_app sensitive_content_protection_service:service_manager find;
+allow parts_app uimode_service:service_manager find;
+allow parts_app voiceinteraction_service:service_manager find;
 allow parts_app hal_touchfeature_xiaomi_service:service_manager find;
 binder_call(parts_app, hal_touchfeature_xiaomi_default)
 
