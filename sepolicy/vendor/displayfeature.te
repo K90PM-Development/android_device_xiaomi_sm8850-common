@@ -11,6 +11,7 @@ hwbinder_use(vendor_displayfeature)
 init_daemon_domain(vendor_displayfeature)
 vndbinder_use(vendor_displayfeature)
 
+set_prop(qti_display_boot, vendor_displayfeature_prop)
 get_prop(vendor_displayfeature, hwservicemanager_prop)
 get_prop(vendor_displayfeature, vendor_displayfeature_prop)
 
