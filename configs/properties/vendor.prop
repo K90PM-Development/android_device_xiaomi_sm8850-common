@@ -176,9 +176,6 @@ persist.vendor.fingerprint.type=udfps
 # FUSE
 persist.sys.fuse.passthrough.enable=true
 
-# GNSS
-persist.backup.ntpServer=0.pool.ntp.org
-
 # Graphics
 debug.renderengine.backend=skiavkthreaded
 debug.egl.hw=0
