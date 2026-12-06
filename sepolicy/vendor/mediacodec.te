@@ -1,0 +1,3 @@
+hal_client_domain(mediacodec, vendor_hal_unsignedhexlp)
+
+allow mediacodec vendor_synx_device:chr_file rw_file_perms;
