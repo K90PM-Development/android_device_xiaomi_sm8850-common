@@ -23,4 +23,3 @@ create_file "$BULK_FILE" 4096
 chown -R audioserver:audio "$V4A_DIR"
 chmod 0777 "$V4A_DIR" "$V4A_DIR/kernel"
 chmod 0666 "$STATUS_FILE" "$PARAMS_FILE" "$BULK_FILE"
-/system/bin/restorecon -R "$V4A_DIR"
