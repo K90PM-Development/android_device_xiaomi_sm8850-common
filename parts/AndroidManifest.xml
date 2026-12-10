@@ -73,6 +73,7 @@
         <activity
             android:name=".esim.EsimSettingsActivity"
             android:configChanges="orientation|screenSize"
+            android:enabled="false"
             android:exported="true"
             android:permission="android.permission.MODIFY_PHONE_STATE"
             android:label="@string/esim_settings_title">

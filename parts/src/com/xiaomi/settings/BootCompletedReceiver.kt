@@ -27,9 +27,10 @@ class BootCompletedReceiver : BroadcastReceiver() {
 
     private fun onBootCompleted(context: Context) {
         val hasEuicc =
-            context.resources
-                .getIntArray(com.android.internal.R.array.non_removable_euicc_slots)
-                .isNotEmpty() || EsimSlotController(context).getSwitchableSlot() >= 0
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_EUICC) &&
+                (context.resources
+                    .getIntArray(com.android.internal.R.array.non_removable_euicc_slots)
+                    .isNotEmpty() || EsimSlotController(context).getSwitchableSlot() >= 0)
         Log.i(TAG, "eSIM supported: $hasEuicc")
         setComponentEnabled(context, EsimSettingsActivity::class.java.name, hasEuicc)
     }
