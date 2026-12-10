@@ -259,7 +259,6 @@ persist.vendor.rcs.singlereg.feature=1
 ro.com.android.dataroaming=true
 ro.telephony.default_network=33,33
 ro.vendor.radio.build_profile=miui
-ro.vendor.radio.build_region=global
 
 # Secureprocessor
 vendor.secureprocessor.service_start=1
