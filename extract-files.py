@@ -27,6 +27,19 @@ from extract_utils.utils import (
     run_cmd,
 )
 
+def apply_binary_patches(
+    file_path: str,
+    patches: list[tuple[int, bytes, bytes]],
+):
+    with open(file_path, 'rb+') as f:
+        content = bytearray(f.read())
+        if all(content[o:o + 4] == old for o, old, _ in patches):
+            for o, _, new in patches:
+                content[o:o + 4] = new
+            f.seek(0)
+            f.write(content)
+
+
 def blob_fixup_miface_weak_nonsecure(
     ctx: BlobFixupCtx,
     file: File,
@@ -40,13 +53,33 @@ def blob_fixup_miface_weak_nonsecure(
         (0x4C818, b'\x33\x65\x41\x39', b'\xf3\x03\x1f\x2a'),  # mov w19, wzr
         (0x75EF4, b'\xea\x13\x40\x39', b'\x2a\x00\x80\x52'),  # mov w10, #1
     ]
-    with open(file_path, 'rb+') as f:
-        content = bytearray(f.read())
-        if all(content[o:o + 4] == old for o, old, _ in patches):
-            for o, _, new in patches:
-                content[o:o + 4] = new
-            f.seek(0)
-            f.write(content)
+    apply_binary_patches(file_path, patches)
+
+
+def blob_fixup_misoundfx_close_deadlock(
+    ctx: BlobFixupCtx,
+    file: File,
+    file_path: str,
+    *args,
+    **kwargs,
+):
+    # EffectMiSound::command(STOP) enters DRAINING via startDraining() without
+    # setting EffectThread::mStop, and EffectImpl::close() calls notifyEventFlag()
+    # before destroyThread(). If the worker wakes before destroyThread() sets
+    # mStop/mExit, threadLoop() re-enters EventFlag::wait() and deadlocks
+    # pthread_join(). Call stopThread() before notifyEventFlag() in close().
+    patches = [
+        # Skip LOG(INFO) in RETURN_OK_IF(mState == State::INIT) to reuse 0x76040
+        (0x75EDC, b'\x21\xfd\xff\xb0', b'\x05\x00\x00\x14'),  # b 0x75ef0
+        (0x75F38, b'\x81\xe6\x40\xb9', b'\x42\x00\x00\x14'),  # b 0x76040
+        (0x76040, b'\xa4\x41\x00\x94', b'\x80\x42\x01\x91'),  # add x0, x20, #0x50
+        (0x76044, b'\xf5\x03\x00\xaa', b'\x8d\x42\x00\x94'),  # bl EffectThread::stopThread@plt
+        (0x76048, b'\x17\x00\x40\xb9', b'\x81\xe6\x40\xb9'),  # ldr w1, [x20, #0xe4]
+        (0x7604C, b'\x21\xfd\xff\x90', b'\xe0\x03\x14\xaa'),  # mov x0, x20
+        (0x76050, b'\x21\x3c\x3b\x91', b'\x84\x42\x00\x94'),  # bl EffectImpl::notifyEventFlag@plt
+        (0x76054, b'\x24\xfd\xff\x90', b'\xbc\xff\xff\x17'),  # b 0x75f44
+    ]
+    apply_binary_patches(file_path, patches)
 
 namespace_imports = [
     'device/xiaomi/sm8850-common',
@@ -145,6 +178,8 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('android.media.audio.common.types-V4-cpp.so', 'android.media.audio.common.types-V5-cpp.so'),
     'odm/lib64/libmiface.so': blob_fixup()
         .call(blob_fixup_miface_weak_nonsecure),
+    'vendor/lib64/libmisoundfx_aosp_aidl_ext.so': blob_fixup()
+        .call(blob_fixup_misoundfx_close_deadlock),
     (
         'vendor/etc/media_codecs_canoe_sku2.xml',
         'vendor/etc/media_codecs_canoe_sku3.xml',
