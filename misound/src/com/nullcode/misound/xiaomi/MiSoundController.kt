@@ -174,6 +174,12 @@ internal class MiSoundController private constructor(
             registerCallbacks = true
         } else {
             registerCallbacks = false
+            // Push MODE_OFF / 3d=false before releasing if an effect was active,
+            // so the HAL's persisted profile/state and live <postprocess>
+            // stream instance do not stay stuck on the prior active settings.
+            if (miSoundEffect != null || lastPushedMode > MODE_OFF || lastPushed3d == 1) {
+                applyCurrentProfile(MODE_OFF, surround = 0, force = true)
+            }
             release()
         }
     }
@@ -190,19 +196,19 @@ internal class MiSoundController private constructor(
         val sysValue = Settings.System.getIntForUser(
             context.contentResolver,
             SETTING_KEY,
-            DEFAULT_ENABLED,
+            -1,
             UserHandle.USER_CURRENT,
         )
-        if (sysValue != DEFAULT_ENABLED) {
+        if (sysValue != -1) {
             return sysValue == 1
         }
         // Credential-encrypted storage is not available before the first
         // unlock (Direct Boot); fall back to the default then.
         return try {
             PreferenceManager.getDefaultSharedPreferences(context)
-                .getBoolean(PREF_ENABLE, true)
+                .getBoolean(PREF_ENABLE, DEFAULT_ENABLED == 1)
         } catch (t: IllegalStateException) {
-            true
+            DEFAULT_ENABLED == 1
         }
     }
 
@@ -258,8 +264,12 @@ internal class MiSoundController private constructor(
         return MiSoundAudioEffect(EFFECT_PRIORITY, audioSession = 0).also { miSoundEffect = it }
     }
 
-    private fun applyCurrentProfile(mode: Int, force: Boolean = true) {
-        dlog(TAG, "applyCurrentProfile(mode=$mode, force=$force)")
+    private fun applyCurrentProfile(
+        mode: Int,
+        surround: Int = current3dSurround,
+        force: Boolean = true,
+    ) {
+        dlog(TAG, "applyCurrentProfile(mode=$mode, surround=$surround, force=$force)")
         val effect = try {
             checkEffect()
         } catch (t: Throwable) {
@@ -267,7 +277,7 @@ internal class MiSoundController private constructor(
             return
         }
         if (!force && effect === lastPushedEffect &&
-            mode == lastPushedMode && current3dSurround == lastPushed3d
+            mode == lastPushedMode && surround == lastPushed3d
         ) {
             dlog(TAG, "applyCurrentProfile: unchanged, skipping")
             return
@@ -282,11 +292,11 @@ internal class MiSoundController private constructor(
         }
         // Push the 3D surround toggle. Wrapped so a missing param id on a
         // future vendor blob doesn't tear down the rest of the pipeline.
-        val surroundApplied = applySubToggle(effect, MISOUND_PARAM_3DSURROUND, current3dSurround, "3dSurround")
+        val surroundApplied = applySubToggle(effect, MISOUND_PARAM_3DSURROUND, surround, "3dSurround")
         if (profileApplied && surroundApplied) {
             lastPushedEffect = effect
             lastPushedMode = mode
-            lastPushed3d = current3dSurround
+            lastPushed3d = surround
         }
     }
 
@@ -339,6 +349,8 @@ internal class MiSoundController private constructor(
         } finally {
             miSoundEffect = null
             lastPushedEffect = null
+            lastPushedMode = -1
+            lastPushed3d = -1
         }
     }
 

@@ -13,6 +13,7 @@ import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
+import android.net.Uri
 import android.os.Handler
 import android.os.UserHandle
 import android.provider.Settings
@@ -140,9 +141,14 @@ internal class MiSoundEqController private constructor(private val context: Cont
         if (registered) return
         val resolver = context.contentResolver
 
+        val autoSuspendUri = Settings.System.getUriFor(SETTING_KEY_EQ_AUTO_SUSPEND)
         val observer = object : ContentObserver(handler) {
-            override fun onChange(selfChange: Boolean) {
-                applyEq()
+            override fun onChange(selfChange: Boolean, uri: Uri?) {
+                if (uri == null || uri == autoSuspendUri) {
+                    evaluateOutput()
+                } else {
+                    applyEq()
+                }
             }
         }
         for (key in OBSERVED_KEYS) {
@@ -187,7 +193,13 @@ internal class MiSoundEqController private constructor(private val context: Cont
                 if (phys == lastPhys) return
                 lastPhys = phys
                 dlog(TAG, "rotation -> physical earpiece ch=$phys, refreshing EQ")
-                MiSoundEqEngine.refresh(s)
+                applyBass(s)
+                if (bassEffect.consumeReopened()) {
+                    MiSoundEqEngine.release()
+                    MiSoundEqEngine.apply(s)
+                } else {
+                    MiSoundEqEngine.refresh(s)
+                }
             }
         }
         context.getSystemService(DisplayManager::class.java)?.registerDisplayListener(listener, handler)
