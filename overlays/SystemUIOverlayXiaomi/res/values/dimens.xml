@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Maximum status bar burn-in protection offsets. The status bar content walks the
+         perimeter of a rectangle of this size around its original position. -->
+    <dimen name="status_bar_burn_in_max_offset_x">8px</dimen>
+    <dimen name="status_bar_burn_in_max_offset_y">4px</dimen>
+</resources>

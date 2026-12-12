@@ -22,4 +22,7 @@
 <resources>
     <!-- Doze: does this device support STATE_DOZE?  -->
     <bool name="doze_display_state_supported">true</bool>
+
+    <!-- Shift the status bar content by a few pixels periodically to avoid OLED burn-in. -->
+    <bool name="config_statusBarBurnInProtection">true</bool>
 </resources>
