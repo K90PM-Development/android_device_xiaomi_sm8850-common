@@ -1,5 +1,12 @@
 <compatibility-matrix version="7.0" type="framework">
     <hal format="aidl" optional="true">
+        <name>com.android.ozoaudio.notify</name>
+        <interface>
+            <name>IOzoNotify</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
         <name>com.fingerprints.fpc.extension</name>
         <interface>
             <name>IFpcExtension</name>

@@ -39,6 +39,9 @@ attribute hal_micharge;
 attribute hal_micharge_server;
 attribute hal_micharge_client;
 
+# OZO Audio
+hal_attribute(ozonotify)
+
 # SLA
 hal_attribute(slaaidlservice)
 
