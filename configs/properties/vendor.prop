@@ -144,7 +144,6 @@ ro.vendor.displayfeature.dump=true
 
 # Dolby
 persist.vendor.audio.effectimplenter=dolby
-persist.vendor.audio.spatializer.enable=false
 ro.vendor.audio.dolby.dax.support=true
 ro.vendor.audio.dolby.dax.version=DAX3_3.14.0.0_r1
 ro.vendor.audio.dolby.surround.enable=true

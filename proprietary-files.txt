@@ -181,8 +181,6 @@ vendor/lib64/libmisfpsop.so
 vendor/lib64/libmisight.so
 vendor/lib64/libmisops.so
 vendor/lib64/libmisoundfx_aosp_aidl_ext.so;SYMLINK=vendor/lib64/soundfx/libmisoundfx_aosp_aidl.so
-vendor/lib64/libmisoundsa_multichannel.so
-vendor/lib64/libmisoundsa_sve.so
 vendor/lib64/libpal_net_if.so
 vendor/lib64/libpal_sounddose.so
 vendor/lib64/libpalclient.so
@@ -242,11 +240,7 @@ vendor/lib64/soundfx/libqcompostprocbundle.so;DISABLE_DEPS
 vendor/lib64/soundfx/libqcomvisualizer.so;DISABLE_DEPS
 vendor/lib64/soundfx/libqcomvoiceprocessing.so;DISABLE_DEPS
 vendor/lib64/soundfx/libquasar.so;DISABLE_DEPS
-vendor/lib64/soundfx/libspatializer_aosp_aidl_fourchannel.so;DISABLE_DEPS
-vendor/lib64/soundfx/libspatializer_aosp_aidl_multichannel.so;DISABLE_DEPS
-vendor/lib64/soundfx/libspatializer_aosp_aidl_sve.so;DISABLE_DEPS
 vendor/lib64/soundfx/libswgamedapaidl.so;DISABLE_DEPS
-vendor/lib64/soundfx/libswspatializeraidl.so;DISABLE_DEPS
 vendor/lib64/soundfx/libvolumelistener.so;DISABLE_DEPS
 
 # AVF
@@ -748,8 +742,6 @@ vendor/lib64/libdolbyui.so
 vendor/lib64/libqcodec2_dolbydecoderfilter.so
 vendor/lib64/libqcodec2_dolbyencoderfilter.so
 vendor/lib64/libqcodec2_dolbyenhancementfilter.so
-vendor/lib64/libspatializerparamstorage.so
-vendor/lib64/libswspatializeraidl_ext.so;DISABLE_DEPS
 vendor/lib64/vendor.dolby.dms-V1-ndk.so
 vendor/lib64/libdolbyencoderprocessor.so
 
