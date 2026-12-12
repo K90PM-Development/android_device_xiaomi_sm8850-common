@@ -13,3 +13,5 @@ binder_call(hal_ozonotify_server, hal_ozonotify_client)
 allow hal_ozonotify_client hal_ozonotify_service:service_manager find;
 
 get_prop(hal_ozonotify_default, vendor_audio_prop)
+
+hal_client_domain(mediaserver, hal_ozonotify)
