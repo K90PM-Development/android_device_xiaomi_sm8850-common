@@ -70,10 +70,7 @@ ro.vendor.display.update_dbi_by_temperature=true
 ro.vendor.display.video_or_camera_fps.support=true
 ro.vendor.display.vivid_calibration.enable=1
 vendor.display.boost_cpu_layer_number_threshold=10
-vendor.display.disable_3d_adaptive_tm=1
 vendor.display.disable_cwb_call=0
-vendor.display.disable_sdr_dimming=0
-vendor.display.disable_stc_dimming=1
 vendor.display.enable_antiaging=1
 vendor.display.enable_cwb_notify_sensor=1
 vendor.display.enable_demura=1
@@ -87,12 +84,6 @@ ro.vendor.histogram.enable=true
 ro.vendor.sre.enable=true
 sys.displayfeature_hidl=false
 sys.displayfeature.entry.enable=true
-
-# DRM
-vendor.wv.oemcrypto.debug.enable_prov40=true
-
-# Fingerprint
-persist.vendor.fingerprint.type=udfps
 
 # FW Detect
 ro.vendor.qti.va_odm.support=1
@@ -108,9 +99,6 @@ ro.vendor.se.info=18-1010212
 ro.vendor.nfc.wallet_fusion=1
 ro.vendor.nfc.debounce_field_on=1
 ro.vendor.nfc.field_on_debounce=800
-
-# Radio
-ro.telephony.default_network=33,33
 
 # SSR
 persist.vendor.ssr.restart_level=ALL_ENABLE
