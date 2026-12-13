@@ -132,26 +132,26 @@ internal class EqSettings(
         val text = gains.take(n).joinToString(",")
         if (isGlobal) {
             val user = UserHandle.USER_CURRENT
-            Settings.System.putFloatForUser(
-                resolver, if (spk == 0) KEY_PREAMP else KEY_PREAMP_BOTTOM, preamp, user,
-            )
-            Settings.System.putIntForUser(
-                resolver, if (spk == 0) KEY_BAND_COUNT else KEY_BAND_COUNT_BOTTOM, n, user,
-            )
             Settings.System.putStringForUser(
                 resolver,
                 if (spk == 0) "misound_eq_gains_$n" else "misound_eq_gains_bottom_$n",
                 text,
                 user,
             )
+            Settings.System.putFloatForUser(
+                resolver, if (spk == 0) KEY_PREAMP else KEY_PREAMP_BOTTOM, preamp, user,
+            )
+            Settings.System.putIntForUser(
+                resolver, if (spk == 0) KEY_BAND_COUNT else KEY_BAND_COUNT_BOTTOM, n, user,
+            )
         } else {
+            putPrefString(if (spk == 0) "gains_$n" else "b_gains_$n", text)
             RouteProfilesUi.putPrefFloat(
                 resolver, profileId, profileKey(if (spk == 0) KEY_PREAMP else KEY_PREAMP_BOTTOM), preamp,
             )
             RouteProfilesUi.putPrefInt(
                 resolver, profileId, profileKey(if (spk == 0) KEY_BAND_COUNT else KEY_BAND_COUNT_BOTTOM), n,
             )
-            putPrefString(if (spk == 0) "gains_$n" else "b_gains_$n", text)
         }
     }
 

@@ -339,13 +339,13 @@ internal class EqSettings(
 
     fun setProfile(spk: Int, preamp: Float, gains: FloatArray) {
         val n = gains.size.coerceIn(EqBands.MIN_COUNT, EqBands.MAX_COUNT)
+        val key = if (spk == 0) "$SETTING_KEY_EQ_GAINS_PREFIX$n" else "$SETTING_KEY_EQ_GAINS_BOTTOM_PREFIX$n"
+        putString(key, gains.take(n).joinToString(","))
         putFloat(if (spk == 0) SETTING_KEY_EQ_PREAMP else SETTING_KEY_EQ_PREAMP_BOTTOM, preamp)
         putInt(
             if (spk == 0) SETTING_KEY_EQ_BAND_COUNT else SETTING_KEY_EQ_BAND_COUNT_BOTTOM,
             n,
         )
-        val key = if (spk == 0) "$SETTING_KEY_EQ_GAINS_PREFIX$n" else "$SETTING_KEY_EQ_GAINS_BOTTOM_PREFIX$n"
-        putString(key, gains.take(n).joinToString(","))
     }
 
     /** Settings for the profile of the output currently routed to. */
@@ -525,7 +525,6 @@ internal class BassSettings(
         }
         set(v) {
             val n = v.size.coerceIn(EqBands.MIN_COUNT, EqBands.MAX_COUNT)
-            putInt("c_band_count", n)
             val text = v.take(n).joinToString(",") {
                 (it.takeIf { g -> g.isFinite() }
                     ?.coerceIn(EqBands.MIN_DB, EqBands.MAX_DB) ?: 0f).toString()
@@ -538,6 +537,7 @@ internal class BassSettings(
             } else {
                 RouteProfiles.putPrefString(resolver, profileId, "c_gains_$n", text)
             }
+            putInt("c_band_count", n)
         }
 
     fun setCommonProfile(preamp: Float, gains: FloatArray) {
@@ -562,6 +562,9 @@ internal class BassSettings(
             keys.add(GLOBAL_PREFIX + "common_eq_on")
             keys.add(GLOBAL_PREFIX + "c_preamp")
             keys.add(GLOBAL_PREFIX + "c_band_count")
+            for (n in EqBands.MIN_COUNT..EqBands.MAX_COUNT) {
+                keys.add(GLOBAL_PREFIX + "common_gains_$n")
+            }
             return keys
         }
 

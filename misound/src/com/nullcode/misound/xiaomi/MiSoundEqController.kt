@@ -26,11 +26,12 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_AUT
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_BAND_COUNT
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_BAND_COUNT_BOTTOM
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_ENABLED
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_GAINS_BOTTOM_PREFIX
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_GAINS_PREFIX
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_INITIALIZED
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PREAMP
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PREAMP_BOTTOM
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PROFILES
-import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_ROUTE_ACTIVE
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.dlog
 import org.json.JSONObject
 
@@ -333,8 +334,10 @@ internal class MiSoundEqController private constructor(private val context: Cont
             SETTING_KEY_EQ_BAND_COUNT,
             SETTING_KEY_EQ_PREAMP_BOTTOM,
             SETTING_KEY_EQ_BAND_COUNT_BOTTOM,
-            // Route switches (and every per-device profile write) land here.
-            SETTING_KEY_EQ_ROUTE_ACTIVE,
+            *(EqBands.MIN_COUNT..EqBands.MAX_COUNT)
+                .map { "$SETTING_KEY_EQ_GAINS_PREFIX$it" }.toTypedArray(),
+            *(EqBands.MIN_COUNT..EqBands.MAX_COUNT)
+                .map { "$SETTING_KEY_EQ_GAINS_BOTTOM_PREFIX$it" }.toTypedArray(),
             SETTING_KEY_EQ_PROFILES,
         )
 
@@ -343,7 +346,7 @@ internal class MiSoundEqController private constructor(private val context: Cont
 
         fun getInstance(context: Context) =
             instance ?: synchronized(this) {
-                instance ?: MiSoundEqController(context).also { instance = it }
+                instance ?: MiSoundEqController(context.applicationContext).also { instance = it }
             }
     }
 }

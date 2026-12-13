@@ -201,8 +201,12 @@ internal class EarpieceBassEffect {
             Log.w(TAG, "bass stage $key rejected")
             return false
         }
-        effect.setEnabled(true)
-        lastVb = wire
+        try {
+            effect.setEnabled(true)
+        } catch (e: IllegalStateException) {
+            Log.e(TAG, "setEnabled failed for bass stage", e)
+            return false
+        }
 
         // The library only offers three reply shapes: the full 22 controls,
         // the limiter-expanded 8, and the plain strengths+body 32-byte one.
@@ -230,6 +234,7 @@ internal class EarpieceBassEffect {
                 return false
             }
         }
+        lastVb = wire
         return true
     }
 
@@ -260,7 +265,12 @@ internal class EarpieceBassEffect {
         }
         // The effect instance is only enabled when a bass stage is written,
         // so a profile that uses the common EQ alone has to enable it here.
-        effect.setEnabled(true)
+        try {
+            effect.setEnabled(true)
+        } catch (e: IllegalStateException) {
+            Log.e(TAG, "setEnabled failed for common EQ", e)
+            return false
+        }
         lastCommonEq = values
         return true
     }

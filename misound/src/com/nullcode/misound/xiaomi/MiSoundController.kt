@@ -362,7 +362,7 @@ internal class MiSoundController private constructor(
 
         fun getInstance(context: Context) =
             instance ?: synchronized(this) {
-                instance ?: MiSoundController(context).also { instance = it }
+                instance ?: MiSoundController(context.applicationContext).also { instance = it }
             }
     }
 }

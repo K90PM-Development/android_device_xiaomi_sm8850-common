@@ -126,10 +126,11 @@ internal object RouteProfiles {
     )
 
     /** Connected external outputs (headphones, USB, BT ...). */
-    fun external(context: Context): List<AudioDeviceInfo> =
-        context.getSystemService(AudioManager::class.java)
-            .getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+    fun external(context: Context): List<AudioDeviceInfo> {
+        val am = context.getSystemService(AudioManager::class.java) ?: return emptyList()
+        return am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
             .filter { it.type in EXTERNAL_TYPES }
+    }
 
     /**
      * Queries the MEDIA routing rather than the list of connected devices:
