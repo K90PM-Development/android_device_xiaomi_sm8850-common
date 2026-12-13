@@ -8,38 +8,13 @@
 #include <aidl/android/hardware/biometrics/fingerprint/BnFingerprint.h>
 #include <android-base/logging.h>
 
-#include <fstream>
-
 #include "UdfpsHandler.h"
 
 #define COMMAND_FOD_PRESS_STATUS 1
 #define PARAM_FOD_PRESSED 1
 #define PARAM_FOD_RELEASED 0
 
-#define FOD_STATUS_PATH "/sys/class/touch/touch_dev/fod_press_status"
-#define FOD_STATUS_OFF 0
-#define FOD_STATUS_ON 1
-
-#define FINGERPRINT_ACQUIRED_VENDOR 7
-
 using ::aidl::android::hardware::biometrics::fingerprint::AcquiredInfo;
-
-namespace {
-
-template <typename T>
-static void set(const std::string& path, const T& value) {
-    std::ofstream file(path);
-    if (!file.is_open()) {
-        LOG(ERROR) << "Failed to open " << path;
-        return;
-    }
-    file << value;
-    if (file.fail()) {
-        LOG(ERROR) << "Failed to write " << path;
-    }
-}
-
-}  // anonymous namespace
 
 class XiaomiSM8850UdfpsHandler : public UdfpsHandler {
   public:
@@ -59,18 +34,7 @@ class XiaomiSM8850UdfpsHandler : public UdfpsHandler {
 
     void onAcquired(int32_t result, int32_t vendorCode) {
         LOG(INFO) << __func__ << " result: " << result << " vendorCode: " << vendorCode;
-        if (result != FINGERPRINT_ACQUIRED_VENDOR) {
-            setFingerDown(false);
-            if (static_cast<AcquiredInfo>(result) == AcquiredInfo::GOOD) {
-                setFodStatus(FOD_STATUS_OFF);
-            }
-        } else if (vendorCode == 201 || vendorCode == 202) {
-            /*
-             * vendorCode = 201 waiting for fingerprint authentication
-             * vendorCode = 202 waiting for fingerprint enroll
-             */
-            setFodStatus(FOD_STATUS_ON);
-        } else if (vendorCode == 44) {
+        if (static_cast<AcquiredInfo>(result) != AcquiredInfo::VENDOR || vendorCode == 44) {
             /*
              * vendorCode = 44 fingerprint scan failed
              */
@@ -81,15 +45,10 @@ class XiaomiSM8850UdfpsHandler : public UdfpsHandler {
     void cancel() {
         LOG(INFO) << __func__;
         setFingerDown(false);
-        setFodStatus(FOD_STATUS_OFF);
     }
 
   private:
     fingerprint_device_t* mDevice = nullptr;
-
-    void setFodStatus(int value) {
-        set(FOD_STATUS_PATH, value);
-    }
 
     void setFingerDown(bool pressed) {
         if (!mDevice) {
