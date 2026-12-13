@@ -12,23 +12,17 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.database.ContentObserver
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.IBinder
-import android.os.Looper
 import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 
 class TouchReportRateService : Service() {
 
-    private val handler = Handler(Looper.getMainLooper())
-
-    private val settingObserver =
-        object : ContentObserver(handler) {
-            override fun onChange(selfChange: Boolean) {
-                if (DEBUG) Log.d(TAG, "SettingObserver: onChange")
-                applyReportRate(this@TouchReportRateService)
-            }
-        }
+    private lateinit var handlerThread: HandlerThread
+    private lateinit var handler: Handler
+    private lateinit var settingObserver: ContentObserver
 
     private val screenStateReceiver =
         object : BroadcastReceiver() {
@@ -36,7 +30,7 @@ class TouchReportRateService : Service() {
                 if (DEBUG) Log.d(TAG, "onReceive: ${intent.action}")
                 if (intent.action == Intent.ACTION_SCREEN_ON) {
                     if (DEBUG) Log.d(TAG, "Screen on, restoring touch report rate")
-                    applyReportRate(this@TouchReportRateService)
+                    handler.post { applyReportRate(this@TouchReportRateService) }
                 }
             }
         }
@@ -44,14 +38,23 @@ class TouchReportRateService : Service() {
     override fun onCreate() {
         super.onCreate()
         if (DEBUG) Log.d(TAG, "onCreate")
+        handlerThread = HandlerThread(TAG).apply { start() }
+        handler = Handler(handlerThread.looper)
+        settingObserver =
+            object : ContentObserver(handler) {
+                override fun onChange(selfChange: Boolean) {
+                    if (DEBUG) Log.d(TAG, "SettingObserver: onChange")
+                    applyReportRate(this@TouchReportRateService)
+                }
+            }
         contentResolver.registerContentObserver(
             Settings.System.getUriFor(SETTING_KEY),
             false,
             settingObserver,
             UserHandle.USER_CURRENT,
         )
-        registerReceiver(screenStateReceiver, IntentFilter(Intent.ACTION_SCREEN_ON))
-        applyReportRate(this)
+        registerReceiver(screenStateReceiver, IntentFilter(Intent.ACTION_SCREEN_ON), null, handler)
+        handler.post { applyReportRate(this) }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -63,6 +66,7 @@ class TouchReportRateService : Service() {
         if (DEBUG) Log.d(TAG, "onDestroy")
         contentResolver.unregisterContentObserver(settingObserver)
         unregisterReceiver(screenStateReceiver)
+        handlerThread.quitSafely()
         super.onDestroy()
     }
 

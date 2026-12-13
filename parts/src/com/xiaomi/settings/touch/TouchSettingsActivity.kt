@@ -17,9 +17,11 @@ class TouchSettingsActivity : CollapsingToolbarBaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        supportFragmentManager
-            .beginTransaction()
-            .replace(R.id.content_frame, TouchSettingsFragment(), TAG)
-            .commit()
+        if (savedInstanceState == null) {
+            supportFragmentManager
+                .beginTransaction()
+                .replace(R.id.content_frame, TouchSettingsFragment(), TAG)
+                .commit()
+        }
     }
 }

@@ -9,6 +9,7 @@
 
     <com.android.settingslib.widget.MainSwitchPreference
         android:key="touch_high_sampling_rate"
+        android:persistent="false"
         android:title="@string/touch_high_sampling_rate_title"
         android:enabled="false" />
 

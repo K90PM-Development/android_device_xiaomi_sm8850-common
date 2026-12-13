@@ -5,7 +5,10 @@
 
 package com.xiaomi.settings.audio
 
+import android.database.ContentObserver
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
@@ -54,6 +57,12 @@ class MiSoundSettingsFragment :
      * through this, so editing headphones never touches the speaker tuning.
      */
     private val eqSettings get() = EqSettings.active(requireContext().contentResolver)
+
+    private val routeObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            refreshOutputState()
+        }
+    }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         Log.d(TAG, "onCreatePreferences")
@@ -135,9 +144,24 @@ class MiSoundSettingsFragment :
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        requireContext().contentResolver.registerContentObserver(
+            Settings.System.getUriFor(RouteProfilesUi.KEY_ROUTE_ACTIVE),
+            false,
+            routeObserver,
+            UserHandle.USER_CURRENT,
+        )
+    }
+
     override fun onResume() {
         super.onResume()
         refreshOutputState()
+    }
+
+    override fun onStop() {
+        requireContext().contentResolver.unregisterContentObserver(routeObserver)
+        super.onStop()
     }
 
     /**
@@ -350,7 +374,10 @@ class MiSoundSettingsFragment :
                 )
                 // Update the visible summary to the new entry label.
                 val listPref = preference as ListPreference
-                listPref.summary = listPref.entries[listPref.findIndexOfValue(newValue)]
+                val idx = listPref.findIndexOfValue(newValue)
+                if (idx >= 0) {
+                    listPref.summary = listPref.entries[idx]
+                }
             }
             SETTING_KEY_3D_SURROUND -> {
                 val isChecked = newValue as Boolean

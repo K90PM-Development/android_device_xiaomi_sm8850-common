@@ -41,7 +41,7 @@ class EsimSlotController(context: Context) {
         return try {
             val slot = getSwitchableSlot()
             if (slot < 0) return false
-            telephonyManager.uiccSlotsInfo?.getOrNull(slot)?.simType == TelephonyManager.SIM_TYPE_EMBEDDED
+            telephonyManager?.uiccSlotsInfo?.getOrNull(slot)?.simType == TelephonyManager.SIM_TYPE_EMBEDDED
         } catch (e: RuntimeException) {
             Log.w(TAG, "SIM slot state unavailable", e)
             false
@@ -62,7 +62,8 @@ class EsimSlotController(context: Context) {
             if (!enabled && hasActiveEsimProfile()) return false
             val target = getSwitchableSlot()
             if (target < 0) return false
-            val currentMapping = telephonyManager.simSlotMapping
+            val manager = telephonyManager ?: return false
+            val currentMapping = manager.simSlotMapping
             if (currentMapping.none { it.physicalSlotIndex == target }) return false
             val mapping =
                 currentMapping.map { current ->
@@ -81,7 +82,7 @@ class EsimSlotController(context: Context) {
                         simType,
                     )
                 }
-            telephonyManager.setSimSlotMapping(mapping)
+            manager.setSimSlotMapping(mapping)
             true
         } catch (e: RuntimeException) {
             Log.e(TAG, "Failed to switch SIM slot to ${if (enabled) "eSIM" else "SIM"}", e)

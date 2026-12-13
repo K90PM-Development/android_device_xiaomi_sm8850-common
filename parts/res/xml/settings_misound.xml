@@ -98,7 +98,6 @@
         <SwitchPreferenceCompat
             android:key="misound_eq_auto_suspend"
             android:persistent="false"
-            android:dependency="misound_eq_enabled"
             android:title="@string/eq_auto_suspend_title"
             android:summary="@string/eq_auto_suspend_summary"
             android:defaultValue="true" />

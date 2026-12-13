@@ -68,13 +68,13 @@ class BassEditDialog : DialogFragment() {
         container.addView(
             seekBarRow(
                 context, context.getString(R.string.bass_strength_title),
-                strength.toFloat(), 0f, 100f, "%",
+                strength.toFloat(), 0f, 100f, 1f, "%",
             ) { v -> strength = v.roundToInt() },
         )
         container.addView(
             seekBarRow(
                 context, context.getString(R.string.bass_body_title),
-                body.toFloat(), 0f, 100f, "%",
+                body.toFloat(), 0f, 100f, 1f, "%",
             ) { v -> body = v.roundToInt() },
         )
         container.addView(
@@ -89,7 +89,7 @@ class BassEditDialog : DialogFragment() {
             seekBarRow(
                 context,
                 context.getString(R.string.bass_ceiling_title),
-                ceiling, BassSettings.CEILING_MIN_DB, BassSettings.CEILING_MAX_DB, " dBFS",
+                ceiling, BassSettings.CEILING_MIN_DB, BassSettings.CEILING_MAX_DB, 0.5f, " dBFS",
             ) { v -> ceiling = v },
         )
 
@@ -121,21 +121,22 @@ class BassEditDialog : DialogFragment() {
         initial: Float,
         lo: Float,
         hi: Float,
+        step: Float,
         unit: String,
         onChange: (Float) -> Unit,
     ): android.view.View {
         val label = TextView(context).apply {
-            text = format(title, initial, unit)
+            text = format(title, initial, step, unit)
             setPadding(0, dp(8), 0, dp(2))
         }
         val bar = SeekBar(context).apply {
-            max = ((hi - lo) * 2f).roundToInt()
-            progress = ((initial - lo) * 2f).roundToInt()
+            max = ((hi - lo) / step).roundToInt()
+            progress = ((initial - lo) / step).roundToInt()
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar, value: Int, fromUser: Boolean) {
                     if (!fromUser) return
-                    val v = value / 2f + lo
-                    label.text = format(title, v, unit)
+                    val v = value * step + lo
+                    label.text = format(title, v, step, unit)
                     onChange(v)
                 }
 
@@ -156,9 +157,10 @@ class BassEditDialog : DialogFragment() {
         }
     }
 
-    private fun format(title: String, v: Float, unit: String): String = getString(
-        R.string.eq_gain_seekbar_label, title, String.format(Locale.US, "%.0f%s", v, unit),
-    )
+    private fun format(title: String, v: Float, step: Float, unit: String): String {
+        val fmt = if (step >= 1f) "%.0f%s" else "%.1f%s"
+        return getString(R.string.eq_gain_seekbar_label, title, String.format(Locale.US, fmt, v, unit))
+    }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 }
