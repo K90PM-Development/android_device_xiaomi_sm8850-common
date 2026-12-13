@@ -9,6 +9,7 @@ cc_binary {
     vendor: true,
     relative_install_path: "hw",
     shared_libs: [
+        "libbase",
         "libbinder_ndk",
         "vendor.xiaomi.hardware.micharge-V2-ndk",
     ],

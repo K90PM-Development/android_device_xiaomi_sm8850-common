@@ -4,4 +4,3 @@ service xiaomi.system.hypsys.common-service /vendor/bin/hw/xiaomi.system.hypsys.
     group system
     interface aidl xiaomi.system.hypsys.common.IHypSysSsi/default
     interface aidl xiaomi.system.hypsys.common.IHypSysSsiIntl/default
-    oneshot

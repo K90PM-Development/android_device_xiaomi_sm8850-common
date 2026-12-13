@@ -1,5 +1,8 @@
+#define LOG_TAG "vendor.xiaomi.hardware.micharge-service-dummy"
+
 #include <aidl/vendor/xiaomi/hardware/micharge/BnMiCharge.h>
 #include <aidl/vendor/xiaomi/hardware/micharge/IMiCharge.h>
+#include <android-base/logging.h>
 #include <android/binder_manager.h>
 #include <android/binder_process.h>
 
@@ -248,7 +251,10 @@ int main(int, char**) {
     auto service = ndk::SharedRefBase::make<MiChargeService>();
     const std::string instance = std::string(IMiCharge::descriptor) + "/default";
 
-    if (AServiceManager_addService(service->asBinder().get(), instance.c_str()) != STATUS_OK) {
+    binder_status_t status =
+            AServiceManager_addService(service->asBinder().get(), instance.c_str());
+    if (status != STATUS_OK) {
+        LOG(ERROR) << "Failed to register " << instance << ": " << status;
         return 1;
     }
 

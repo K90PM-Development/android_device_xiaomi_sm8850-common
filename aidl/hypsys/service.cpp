@@ -1,7 +1,10 @@
+#define LOG_TAG "xiaomi.system.hypsys.common-service"
+
 #include <aidl/xiaomi/system/hypsys/common/BnHypSysSsi.h>
 #include <aidl/xiaomi/system/hypsys/common/BnHypSysSsiIntl.h>
 #include <aidl/xiaomi/system/hypsys/common/IHypSysSsi.h>
 #include <aidl/xiaomi/system/hypsys/common/IHypSysSsiIntl.h>
+#include <android-base/logging.h>
 #include <android/binder_manager.h>
 #include <android/binder_process.h>
 #include <memory>
@@ -65,11 +68,14 @@ int main(int, char**) {
     const std::string ssi_instance = std::string(IHypSysSsi::descriptor) + "/default";
     const std::string ssi_intl_instance = std::string(IHypSysSsiIntl::descriptor) + "/default";
 
-    if (AServiceManager_addService(ssi->asBinder().get(), ssi_instance.c_str()) != STATUS_OK) {
+    binder_status_t status = AServiceManager_addService(ssi->asBinder().get(), ssi_instance.c_str());
+    if (status != STATUS_OK) {
+        LOG(ERROR) << "Failed to register " << ssi_instance << ": " << status;
         return 1;
     }
-    if (AServiceManager_addService(ssi_intl->asBinder().get(), ssi_intl_instance.c_str()) !=
-        STATUS_OK) {
+    status = AServiceManager_addService(ssi_intl->asBinder().get(), ssi_intl_instance.c_str());
+    if (status != STATUS_OK) {
+        LOG(ERROR) << "Failed to register " << ssi_intl_instance << ": " << status;
         return 1;
     }
 

@@ -9,7 +9,7 @@ cc_binary {
     vendor: true,
     relative_install_path: "hw",
     shared_libs: [
-        "libbinder_ndk",
+        "libbase",
         "libbinder_ndk",
         "xiaomi.system.hypsys.common-V1-ndk",
     ],
