@@ -544,9 +544,10 @@ on property:sys.boot_completed=1
     write /sys/bus/platform/devices/1d84000.ufshc/auto_hibern8 5000
     #Enable UFS clock gating back
     write /sys/bus/platform/devices/1d84000.ufshc/clkgate_enable 1
-    #Reset read ahead for dm-0 and dm-1 to 512kb
+    #Reset read ahead for dm-0, dm-1 and dm-2 to 512kb
     write /sys/block/dm-0/queue/read_ahead_kb 512
     write /sys/block/dm-1/queue/read_ahead_kb 512
+    write /sys/block/dm-2/queue/read_ahead_kb 512
     #WDSP FW boot sysfs node used by STHAL
     chown media audio /sys/kernel/wdsp0/boot
     chown media audio /sys/kernel/wcd_cpe0/fw_name
@@ -796,12 +797,6 @@ on boot && property:persist.logd.diag.bootup=* && property:persist.logd.diag.mob
     start logcatlog
 
 service vm_bms /vendor/bin/vm_bms
-    user root
-    group root
-    disabled
-
-service vendor.msm_irqbalance /vendor/bin/msm_irqbalance -f /system/vendor/etc/msm_irqbalance.conf
-    class core
     user root
     group root
     disabled

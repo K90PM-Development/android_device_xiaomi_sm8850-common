@@ -33,7 +33,6 @@
 import /vendor/etc/init/hw/init.qti.kernel.rc
 import /vendor/etc/init/hw/init.batterysecret.rc
 import /vendor/etc/init/hw/init.mi_thermald.rc
-import /vendor/etc/init/hw/init.mi_ambient.rc
 import /vendor/etc/init/hw/init.xiaomi.rc
 
 on early-init
@@ -271,7 +270,7 @@ on post-fs-data
 
     chmod 0666 /dev/metis
     restorecon /dev/metis
-    chown 0666 /sys/module/metis/parameters
+    chmod 0666 /sys/module/metis/parameters
     chmod 0664 /sys/module/metis/parameters/add_rebind_task_lit
     chmod 0664 /sys/module/metis/parameters/add_rebind_task_mid
     chmod 0664 /sys/module/metis/parameters/add_rebind_task_big
@@ -426,7 +425,6 @@ on post-fs-data
     # MIUI ADD: Performance_BoostFramework
     chown system system /sys/module/perf_helper/mimd/mimdtrigger
     # END Performance_BoostFramework
-    mkdir /vendor/data/tombstones 0771 system system
     # use nv mac
     mkdir /data/vendor/mac_addr 0770 system wifi
     mkdir /mnt/vendor/persist/wlan 0770 system wifi
@@ -751,12 +749,6 @@ on property:persist.vendor.ssr.restart_level=ALL_DISABLE
 on property:persist.vendor.ssr.wifi.reset=true
     write /sys/class/net/wlan0/unit_test_target "19 1 4"
     setprop persist.vendor.ssr.wifi.reset false
-# remove ffu.ko
-service ufs_ffu_service /vendor/bin/sh /vendor/bin/ufs_ffu.sh
-    class core
-    user root
-    oneshot
-
 service mi-serial-sh /odm/bin/init.mi.serial.sh
     class late_start
     user root
@@ -782,7 +774,7 @@ on post-fs && property:ro.product.device=shuntian
     start mi-factory_id-sh
 
 on property:sys.boot_completed=1
-    start ufs_ffu_service
+    write /sys/bus/platform/devices/1d84000.ufshc/pm_qos_enable 0
     # Enable PowerHAL hint processing
     setprop vendor.powerhal.init 1
 
