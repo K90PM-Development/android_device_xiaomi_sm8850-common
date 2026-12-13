@@ -5,7 +5,6 @@ audio_pkt_dlkm.ko
 audio_prm_dlkm.ko
 audpkt_ion_dlkm.ko
 bam_dma.ko
-bcl_soc.ko
 boot_stats.ko
 bootmonitor.ko
 bq27z561.ko
@@ -88,7 +87,6 @@ i3c-master-msm-geni.ko
 icnss2.ko
 ipam.ko
 ipanetm.ko
-ipclite_test.ko
 ipclite.ko
 ir-spi.ko
 leds-qcom-flash.ko
@@ -184,7 +182,6 @@ msm-eva.ko
 msm-mmrm.ko
 mtdoops.ko
 nb7vpq904m.ko
-nvmem_qfprom.ko
 panel_event_notifier.ko
 pci_phy_access.ko
 pci-msm-drv.ko
@@ -301,7 +298,6 @@ slc_mpam.ko
 slc_perfmon.ko
 slim-qcom-ngd-ctrl.ko
 slimbus.ko
-smcinvoke_dlkm.ko
 smem-mailbox.ko
 smmu_proxy_dlkm.ko
 smp2p_sleepstate.ko

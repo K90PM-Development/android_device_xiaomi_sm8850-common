@@ -38,7 +38,7 @@ mkdir {
 
 cc_prebuilt_library_shared {
     name: "libv4a_aidl",
-    owner: "oneplus",
+    owner: "xiaomi",
     vendor: true,
     relative_install_path: "soundfx",
     srcs: ["prebuilt/lib64/soundfx/libv4a_aidl.so"],
