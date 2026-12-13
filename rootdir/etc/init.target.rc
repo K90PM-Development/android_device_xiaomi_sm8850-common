@@ -775,7 +775,9 @@ on post-fs && property:ro.product.device=shuntian
 
 on property:sys.boot_completed=1
     write /sys/bus/platform/devices/1d84000.ufshc/pm_qos_enable 0
-    # Enable PowerHAL hint processing
+
+on property:vendor.post_boot.parsed=1
+    # Enable PowerHAL hint processing after WALT governor is active
     setprop vendor.powerhal.init 1
 
 # enable/disable pcie linkdown optimization
