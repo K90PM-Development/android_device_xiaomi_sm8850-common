@@ -35,7 +35,7 @@
         <item>Standard</item>
         <item>Vivid</item>
         <item>sRGB (D65)</item>
-        <item>sRGB</item>
+        <item>DCI-P3</item>
         <item>Original</item>
     </string-array>
 

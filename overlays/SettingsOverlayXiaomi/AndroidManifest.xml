@@ -10,6 +10,5 @@
     <application android:hasCode="false" />
     <overlay android:isStatic="true"
              android:priority="1"
-             android:targetPackage="com.android.settings"
-             android:targetName="XiaomiSettingsOverlay" />
+             android:targetPackage="com.android.settings" />
 </manifest>
