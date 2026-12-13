@@ -7,7 +7,6 @@
 
 #include <aidl/android/hardware/biometrics/fingerprint/BnFingerprint.h>
 #include <android-base/logging.h>
-#include <android-base/unique_fd.h>
 
 #include <fstream>
 
@@ -30,12 +29,19 @@ namespace {
 template <typename T>
 static void set(const std::string& path, const T& value) {
     std::ofstream file(path);
+    if (!file.is_open()) {
+        LOG(ERROR) << "Failed to open " << path;
+        return;
+    }
     file << value;
+    if (file.fail()) {
+        LOG(ERROR) << "Failed to write " << path;
+    }
 }
 
 }  // anonymous namespace
 
-class XiaomiSM8850UdfpsHander : public UdfpsHandler {
+class XiaomiSM8850UdfpsHandler : public UdfpsHandler {
   public:
     void init(fingerprint_device_t* device) {
         mDevice = device;
@@ -79,21 +85,24 @@ class XiaomiSM8850UdfpsHander : public UdfpsHandler {
     }
 
   private:
-    fingerprint_device_t* mDevice;
+    fingerprint_device_t* mDevice = nullptr;
 
     void setFodStatus(int value) {
         set(FOD_STATUS_PATH, value);
     }
 
     void setFingerDown(bool pressed) {
-        if (pressed) {
-            mDevice->extCmd(mDevice, COMMAND_FOD_PRESS_STATUS, PARAM_FOD_PRESSED);
+        if (!mDevice) {
+            LOG(ERROR) << __func__ << ": mDevice is null";
+            return;
         }
+        mDevice->extCmd(mDevice, COMMAND_FOD_PRESS_STATUS,
+                        pressed ? PARAM_FOD_PRESSED : PARAM_FOD_RELEASED);
     }
 };
 
 static UdfpsHandler* create() {
-    return new XiaomiSM8850UdfpsHander();
+    return new XiaomiSM8850UdfpsHandler();
 }
 
 static void destroy(UdfpsHandler* handler) {
