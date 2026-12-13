@@ -27,6 +27,8 @@ vendor.xiaomi.hardware.aon.IAlwaysOn/miaonservicebymiface    u:object_r:hal_mifa
 vendor.xiaomi.hardware.aon.auth.IAONAuth/default             u:object_r:hal_miface_service:s0
 
 # Fingerprint
+com.fingerprints.fpc.extension.IFpcExtension/default               u:object_r:vendor_hal_fingerprint_service_xiaomi:s0
+vendor.xiaomi.hardware.fingerprintextension.IXiaomiFingerprint/default u:object_r:vendor_hal_fingerprint_service_xiaomi:s0
 vendor.xiaomi.hardware.fx.tunnel.IMiFxTunnel/default                    u:object_r:vendor_hal_fingerprint_service_xiaomi:s0
 
 # FrameMaster

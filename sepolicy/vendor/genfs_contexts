@@ -11,6 +11,10 @@ genfscon sysfs /module/camera/parameters/xm_cam_dev_probe_damaged_camera_id u:ob
 genfscon sysfs /module/camera/parameters/xm_cam_dev_probe_skip_switch u:object_r:vendor_sysfs_camera_xiaomi:s0
 genfscon sysfs /module/perf_helper u:object_r:vendor_sysfs_freq_qos:s0
 
+# Displayfeature
+genfscon sysfs /devices/virtual/mi_display/disp_feature/disp-DSI-0 u:object_r:vendor_sysfs_displayfeature:s0
+genfscon sysfs /devices/virtual/mi_display/disp_feature/disp-DSI-1 u:object_r:vendor_sysfs_displayfeature:s0
+
 # Graphics
 genfscon sysfs /devices/platform/soc/88e0000.qcom,msm-eud/extcon/extcon2/cable.1 u:object_r:vendor_sysfs_graphics:s0
 
@@ -27,17 +31,13 @@ genfscon sysfs /devices/platform/soc/soc:mca_strategy_quick_charge u:object_r:ve
 genfscon sysfs /devices/platform/soc/soc:mca_strategy_wireless_revchg_class u:object_r:vendor_sysfs_xm_power:s0
 genfscon sysfs /devices/platform/soc/soc:strategy-fg u:object_r:vendor_sysfs_xm_power:s0
 genfscon sysfs /devices/virtual/xm_power u:object_r:vendor_sysfs_xm_power:s0
-genfscon sysfs /devices/virtual/xm_power/charge_log u:object_r:vendor_sysfs_xm_power:s0
-genfscon sysfs /devices/virtual/xm_power/charge_pump u:object_r:vendor_sysfs_xm_power:s0
-genfscon sysfs /devices/virtual/xm_power/charger u:object_r:vendor_sysfs_xm_power:s0
-genfscon sysfs /devices/virtual/xm_power/fuelgauge u:object_r:vendor_sysfs_xm_power:s0
-genfscon sysfs /devices/virtual/xm_power/hw_monitor/ u:object_r:vendor_sysfs_xm_power:s0
-genfscon sysfs /devices/virtual/xm_power/mca_event u:object_r:vendor_sysfs_xm_power:s0
-genfscon sysfs /devices/virtual/xm_power/typec u:object_r:vendor_sysfs_xm_power:s0
-genfscon sysfs /devices/virtual/xm_power/wireless_master u:object_r:vendor_sysfs_xm_power:s0
+
+# Metis/Migt
+genfscon sysfs /module/metis/parameters u:object_r:sysfs_migt:s0
 
 # Perf
 genfscon proc /sys/walt u:object_r:proc_sched:s0
+genfscon sysfs /kernel/reserve_pool u:object_r:vendor_sysfs_perf:s0
 
 # Sensors
 genfscon sysfs /devices/virtual/touch/touch_dev/gesture_double_tap_enabled u:object_r:vendor_sysfs_sensors:s0
@@ -46,6 +46,16 @@ genfscon sysfs /devices/virtual/touch/touch_dev/gesture_single_tap_enabled u:obj
 genfscon sysfs /devices/virtual/touch/touch_dev/gesture_single_tap_state u:object_r:vendor_sysfs_sensors:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/fod_longpress_gesture_enabled u:object_r:vendor_sysfs_sensors:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/fod_press_status u:object_r:vendor_sysfs_sensors:s0
+
+# Thermal
+genfscon sysfs /class/power_debug/temp_aware u:object_r:sysfs_poweraware:s0
+genfscon sysfs /class/thermal/thermal_message/flash_state u:object_r:sys_thermal_flash_state:s0
+genfscon sysfs /class/thermal/thermal_message/torch_real_level u:object_r:sys_thermal_torch_real_level:s0
+genfscon sysfs /class/thermal/thermal_message/wifi_limit u:object_r:sys_thermal_wifi_limit:s0
+genfscon sysfs /devices/virtual/thermal/thermal_message/flash_state u:object_r:sys_thermal_flash_state:s0
+genfscon sysfs /devices/virtual/thermal/thermal_message/torch_real_level u:object_r:sys_thermal_torch_real_level:s0
+genfscon sysfs /devices/virtual/thermal/thermal_message/wifi_limit u:object_r:sys_thermal_wifi_limit:s0
+genfscon sysfs /powersave u:object_r:sysfs_power_save:s0
 
 # Touchfeature
 genfscon proc /tp_fw_version u:object_r:proc_tp_file:s0
@@ -57,15 +67,20 @@ genfscon sysfs /devices/virtual/touch/touch_dev/ear_sensor u:object_r:sysfs_tp_v
 genfscon sysfs /devices/virtual/touch/touch_dev/ear_sensor_data u:object_r:sysfs_tp_virtual_prox:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/enable_touch_delta u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/enable_touch_raw u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/force_calibration u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/hold_sensor u:object_r:sysfs_tp_virtual_prox:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/palm_sensor u:object_r:sysfs_tp_virtual_prox:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/palm_sensor_1 u:object_r:sysfs_tp_virtual_prox:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/palm_sensor_data u:object_r:sysfs_tp_virtual_prox:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/resolution_factor u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/rx_num u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/suspend_state u:object_r:sysfs_touch_suspend:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/touch_active_status u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/touch_doze_analysis u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/touch_finger_status u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/touch_ic_buffer u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/touch_irq_no u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/touch_sensor u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/touch_sensor_ctrl u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/touch_thp_cmd u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/touch_thp_cmd_ready u:object_r:sysfs_touch_hostprocess:s0
@@ -87,7 +102,10 @@ genfscon sysfs /devices/virtual/touch/touch_dev/touch_thp_tx_num u:object_r:sysf
 genfscon sysfs /devices/virtual/touch/touch_dev/touch_thp_upthd u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/touch_thp_x_resolution u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/touch_thp_y_resolution u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/tx_num u:object_r:sysfs_touch_hostprocess:s0
 genfscon sysfs /devices/virtual/touch/touch_dev/update_rawdata u:object_r:sysfs_touch_hostprocess:s0
+genfscon sysfs /devices/virtual/touch/touch_dev/weak_doubletap_sensor u:object_r:sysfs_tp_virtual_prox:s0
+genfscon sysfs /devices/virtual/touch/tp_dev/fod_status u:object_r:sysfs_tp_fodstatus:s0
 
 # Wakeup
 genfscon sysfs /devices/platform/soc/1ac0000.qcom,qupv3_4_geni_se/1a80000.spi/spi_master/spi19/spi19.0/wakeup u:object_r:sysfs_wakeup:s0
@@ -102,8 +120,6 @@ genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a94000.i2c/i2c-
 genfscon sysfs /devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a94000.i2c/i2c-5/5-006e/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/c400000.arbiter/spmi-0/0-00/c426000.spmi:pmk8850@0:pon_hlos@1300/c426000.spmi:pmk8850@0:pon_hlos@1300:pwrkey-bark/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/c400000.arbiter/spmi-0/0-00/c426000.spmi:pmk8850@0:pon_hlos@1300/c426000.spmi:pmk8850@0:pon_hlos@1300:pwrkey-resin-bark/wakeup u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300:pwrkey-bark/wakeup u:object_r:sysfs_wakeup:s0
-genfscon sysfs /devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300:pwrkey-resin-bark/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/soc:xiaomi_fingerprint/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/soc:mca_business_battery/power_supply/battery/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/soc:mca_qcom_subpmic_proxy/wakeup u:object_r:sysfs_wakeup:s0

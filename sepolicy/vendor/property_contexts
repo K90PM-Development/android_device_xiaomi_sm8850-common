@@ -18,7 +18,6 @@ vendor.camera.sensor.   u:object_r:vendor_camera_sensor_prop:s0
 vendor.camera.dsac.supported u:object_r:vendor_camera_prop:s0
 
 # Displayfeature
-init.svc.vendor.displayfeatureaidl-hal u:object_r:vendor_displayfeature_prop:s0
 persist.vendor.dc_backlight.enable u:object_r:vendor_displayfeature_prop:s0
 persist.vendor.dc_backlight.threshold u:object_r:vendor_displayfeature_prop:s0
 persist.vendor.df.color.temp u:object_r:vendor_displayfeature_prop:s0
@@ -51,7 +50,7 @@ ro.vendor.display.ai_disp.enable u:object_r:vendor_displayfeature_prop:s0
 ro.vendor.display.all_modes_support_WCG.enable u:object_r:vendor_displayfeature_prop:s0
 ro.vendor.display.aod_monitor_default_fps u:object_r:vendor_displayfeature_prop:s0
 ro.vendor.display.benchmark_app u:object_r:vendor_displayfeature_prop:s0
-ro.vendor.display.bl_lut_calib.enablen u:object_r:vendor_displayfeature_prop:s0
+ro.vendor.display.bl_lut_calib.enable u:object_r:vendor_displayfeature_prop:s0
 ro.vendor.display.color_inversion.enable u:object_r:vendor_displayfeature_prop:s0
 ro.vendor.display.darkmode_dither.enable u:object_r:vendor_displayfeature_prop:s0
 ro.vendor.display.dbi.support u:object_r:vendor_displayfeature_prop:s0
@@ -191,7 +190,6 @@ persist.vendor.sys.fp.uid u:object_r:vendor_fp_prop:s0
 ro.hardware.fp. u:object_r:vendor_fp_prop:s0
 vendor.dtool. u:object_r:vendor_fp_prop:s0
 vendor.fps_hal. u:object_r:vendor_fp_prop:s0
-vendor.panel.display. u:object_r:vendor_fp_prop:s0
 vendor.panel.touch_vendor u:object_r:vendor_fp_prop:s0
 
 # Mlipay
