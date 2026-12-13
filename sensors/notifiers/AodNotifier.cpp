@@ -10,6 +10,7 @@
 #include <android-base/logging.h>
 #include <android-base/unique_fd.h>
 
+#include <cstring>
 #include <fcntl.h>
 #include <linux/types.h>
 #include <poll.h>
@@ -71,7 +72,8 @@ void requestDozeBrightness(int fd, __u32 dozeBrightness) {
 
 class AodSensorCallback : public BnEventQueueCallback {
   public:
-    AodSensorCallback() {
+    explicit AodSensorCallback(std::shared_ptr<std::atomic<bool>> inDoze)
+        : mInDoze(std::move(inDoze)) {
         mDispFd.reset(open(kDispFeatureDevice, O_RDWR | O_CLOEXEC));
         if (mDispFd.get() < 0) {
             PLOG(ERROR) << "failed to open " << kDispFeatureDevice;
@@ -79,6 +81,9 @@ class AodSensorCallback : public BnEventQueueCallback {
     }
 
     ndk::ScopedAStatus onEvent(const Event& e) override {
+        if (mDispFd.get() < 0 || !mInDoze->load()) {
+            return ndk::ScopedAStatus::ok();
+        }
         int value = static_cast<int>(getEventValue(e));
         LOG(DEBUG) << "aod: " << value;
         requestDozeBrightness(mDispFd.get(), (value == 3 || value == 5) ? DOZE_BRIGHTNESS_LBM
@@ -87,13 +92,16 @@ class AodSensorCallback : public BnEventQueueCallback {
     }
 
   private:
+    std::shared_ptr<std::atomic<bool>> mInDoze;
     android::base::unique_fd mDispFd;
 };
 
 }  // namespace
 
-AodNotifier::AodNotifier(std::shared_ptr<ISensorManager> manager) : SensorNotifier(manager) {
-    initializeSensorQueue("xiaomi.sensor.aod", true, ndk::SharedRefBase::make<AodSensorCallback>());
+AodNotifier::AodNotifier(std::shared_ptr<ISensorManager> manager)
+    : SensorNotifier(manager), mInDoze(std::make_shared<std::atomic<bool>>(false)) {
+    initializeSensorQueue("xiaomi.sensor.aod", true,
+                          ndk::SharedRefBase::make<AodSensorCallback>(mInDoze));
 }
 
 void AodNotifier::notify() {
@@ -119,25 +127,35 @@ void AodNotifier::notify() {
             PLOG(ERROR) << "failed to poll " << kDispFeatureDevice;
             return;
         }
+        if (pfd.revents & (POLLERR | POLLHUP | POLLNVAL)) {
+            LOG(ERROR) << "poll error on " << kDispFeatureDevice << ", revents=" << pfd.revents;
+            return;
+        }
 
-        alignas(disp_event) char buf[512];
+        char buf[512];
         ssize_t len = read(dispFd.get(), buf, sizeof(buf));
         if (len < 0) {
+            if (errno == EINTR) continue;
             PLOG(ERROR) << "failed to read display event";
-            continue;
+            return;
+        }
+        if (len == 0) {
+            LOG(WARNING) << "EOF reading display event";
+            return;
         }
 
         int power = -1;
         for (ssize_t off = 0; off + static_cast<ssize_t>(sizeof(disp_event)) <= len;) {
-            auto* event = reinterpret_cast<disp_event*>(buf + off);
-            if (event->length <= sizeof(disp_event) || off + event->length > len) {
-                LOG(ERROR) << "malformed display event, length: " << event->length;
+            disp_event event;
+            std::memcpy(&event, buf + off, sizeof(disp_event));
+            if (event.length <= sizeof(disp_event) || off + event.length > len) {
+                LOG(ERROR) << "malformed display event, length: " << event.length;
                 break;
             }
-            if (event->type == MI_DISP_EVENT_POWER) {
+            if (event.type == MI_DISP_EVENT_POWER) {
                 power = static_cast<__u8>(buf[off + sizeof(disp_event)]);
             }
-            off += event->length;
+            off += event.length;
         }
         if (power < 0) {
             continue;
@@ -147,12 +165,15 @@ void AodNotifier::notify() {
         switch (power) {
             case MI_DISP_POWER_LP1:
             case MI_DISP_POWER_LP2:
+                mInDoze->store(true);
                 enableSensor(true);
                 break;
             case MI_DISP_POWER_ON:
+                mInDoze->store(false);
                 requestDozeBrightness(dispFd.get(), DOZE_TO_NORMAL);
                 [[fallthrough]];
             default:
+                mInDoze->store(false);
                 enableSensor(false);
                 break;
         }
