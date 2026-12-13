@@ -23,13 +23,9 @@ persist.data.df.ul_mode=5
 persist.data.wda.enable=true
 persist.rmnet.data.enable=true
 persist.vendor.data.mode=concurrent
-persist.vendor.data.mutualex.mode=disabled
 
 # NFC
 ro.nfc.port=I2C
-
-# SSR
-persist.vendor.ssr.enable_ramdumps=1
 
 # WiFi display
 persist.debug.wfd.enable=1

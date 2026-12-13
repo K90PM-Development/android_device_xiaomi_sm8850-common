@@ -49,7 +49,9 @@ ro.vendor.dynamiccamera.ability_level=2
 ro.vendor.display.ai_disp.enable=false
 ro.vendor.display.bl_lut_calib.enable=true
 ro.vendor.display.dobly_dpu.enable=true
-ro.vendor.display.dolbyvision.support=
+ro.vendor.display.dolbyvision.support=true
+debug.config.media.video.dolby_vision_suports=true
+debug.media.video.dolby_vision_dvs_support=true
 ro.vendor.display.framework_thermal_dimming=true
 ro.vendor.display.gallery_darkmode_dither.enable=true
 ro.vendor.display.hwc_set_backlight=1
@@ -107,6 +109,9 @@ persist.vendor.ssr.restart_level=ALL_ENABLE
 persist.vendor.aes_whitebox.encrypt=true
 persist.vendor.debug.collision.dfx=true
 persist.vendor.sensor.mischeck=true
+
+# Bluetooth
+ro.bluetooth.finder.supported=true
 
 # Partition
 ro.product.property_source_order=odm,vendor,product,system_ext,system
