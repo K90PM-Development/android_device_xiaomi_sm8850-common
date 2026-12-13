@@ -1,5 +1,6 @@
 hal_client_domain(bootanim, vendor_hal_qspmhal)
 hal_client_domain(system_server, vendor_hal_unsignedhexlp)
+hal_client_domain(system_server, vendor_hal_citsensorservice_xiaomi)
 
 binder_call(system_server, hal_touchfeature_xiaomi_default)
 

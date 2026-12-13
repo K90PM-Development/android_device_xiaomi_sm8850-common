@@ -46,7 +46,7 @@ allow vendor_hal_displayfeature_xiaomi_default surfaceflinger:binder call;
 allow vendor_hal_displayfeature_xiaomi_default sysfs:file { getattr open read write };
 allow vendor_hal_displayfeature_xiaomi_default system_app:binder { call transfer };
 allow vendor_hal_displayfeature_xiaomi_default system_app:fd use;
-allow vendor_hal_displayfeature_xiaomi_default system_server:binder call;
+allow vendor_hal_displayfeature_xiaomi_default system_server:binder { call transfer };
 allow vendor_hal_displayfeature_xiaomi_default vendor_display_vendor_data_file:dir create_dir_perms;
 allow vendor_hal_displayfeature_xiaomi_default vendor_display_vendor_data_file:file create_file_perms;
 allow vendor_hal_displayfeature_xiaomi_default vendor_displayfeature_device:chr_file { ioctl open read write };

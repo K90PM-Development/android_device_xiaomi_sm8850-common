@@ -52,4 +52,5 @@ allow vendor_hal_citsensorservice_xiaomi_server vendor_hal_citsensorservice_xiao
 allow vendor_hal_citsensorservice_xiaomi_server vendor_hal_citsensorservice_xiaomi_service:service_manager { add find };
 allow vendor_hal_citsensorservice_xiaomi_default vendor_sysfs_xm_power:file rw_file_perms;
 allow vendor_hal_citsensorservice_xiaomi_default self:netlink_kobject_uevent_socket { read create bind getopt setopt };
+allow vendor_hal_citsensorservice_xiaomi_default self:qipcrtr_socket create_socket_perms_no_ioctl;
 dontaudit vendor_hal_citsensorservice_xiaomi_default system_prop:file read;
