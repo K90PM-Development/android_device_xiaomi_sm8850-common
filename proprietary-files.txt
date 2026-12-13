@@ -1058,7 +1058,6 @@ vendor/lib64/libspcom.so
 vendor/bin/hw/android.hardware.security.onekeymint-service-qti
 vendor/etc/init/android.hardware.security.onekeymint-service-qti.rc
 vendor/etc/vintf/manifest/android.hardware.security.onekeymint-service-qti.xml
-vendor/etc/android.hardware.security.onekeymint-service-qti.rc
 
 # Listen
 vendor/lib64/libeai_fixed.so

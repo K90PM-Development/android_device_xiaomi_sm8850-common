@@ -4,7 +4,6 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-import extract_utils.tools
 from extract_utils.fixups_blob import (
     BlobFixupCtx,
     File,
@@ -20,12 +19,6 @@ from extract_utils.main import (
     ExtractUtils,
     ExtractUtilsModule,
 )
-from extract_utils.tools import (
-    llvm_objdump_path,
-)
-from extract_utils.utils import (
-    run_cmd,
-)
 
 def apply_binary_patches(
     file_path: str,
@@ -33,11 +26,16 @@ def apply_binary_patches(
 ):
     with open(file_path, 'rb+') as f:
         content = bytearray(f.read())
-        if all(content[o:o + 4] == old for o, old, _ in patches):
-            for o, _, new in patches:
-                content[o:o + 4] = new
-            f.seek(0)
-            f.write(content)
+        for o, old, _ in patches:
+            if content[o:o + 4] != old:
+                raise ValueError(
+                    f'Unexpected bytes at {o:#x} in {file_path}: '
+                    f'expected {old.hex()}, got {bytes(content[o:o + 4]).hex()}'
+                )
+        for o, _, new in patches:
+            content[o:o + 4] = new
+        f.seek(0)
+        f.write(content)
 
 
 def blob_fixup_miface_weak_nonsecure(
@@ -140,7 +138,6 @@ blob_fixups: blob_fixups_user_type = {
        'odm/lib64/libadaptivehdr.so',
        'odm/lib64/libcolortempmode.so',
        'odm/lib64/libdither.so',
-       'odm/lib64/libflatmode.so',
        'odm/lib64/libhistprocess.so',
        'odm/lib64/libmiBrightness.so',
        'odm/lib64/libmiSensorCtrl.so',
@@ -163,7 +160,6 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('android.hardware.graphics.common-V5-ndk.so', 'android.hardware.graphics.common-V7-ndk.so'),
     (
         'vendor/bin/hw/vendor.qti.media.c2@1.0-service',
-        'vendor/bin/hw/vendor.qti.media.c2audio@1.0-service',
     ): blob_fixup()
         .replace_needed('android.hardware.media.c2-V1-ndk.so', 'android.hardware.media.c2-V2-ndk.so'),
     (
