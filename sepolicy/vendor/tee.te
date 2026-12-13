@@ -1,7 +1,5 @@
 allow tee mnt_vendor_file:file r_file_perms;
 
-type_transition tee vendor_persist_data_file:dir vendor_persist_data_file;
-
 allow tee kmsg_device:chr_file w_file_perms;
 allow tee mitee_client_device:chr_file rw_file_perms;
 allow tee mitee_data_file:dir create_dir_perms;

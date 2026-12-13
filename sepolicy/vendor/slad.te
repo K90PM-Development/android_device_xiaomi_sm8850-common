@@ -11,7 +11,7 @@ allow slad self:netlink_tcpdiag_socket { create_socket_perms_no_ioctl nlmsg_read
 allow slad self:netlink_generic_socket { bind create read setopt write };
 allow slad self:rawip_socket { create getopt read setopt write };
 allow slad self:udp_socket { connect create getattr };
-allow slad sla_data_file:dir { add_name create read remove_name search unlink write };
+allow slad sla_data_file:dir { add_name create read remove_name rmdir search write };
 allow slad sla_data_file:dir create_dir_perms;
 allow slad sla_data_file:file create_file_perms;
 allow slad sla_data_file:file rw_file_perms;
@@ -24,13 +24,7 @@ allow slad qti_proc_sla:file { map open read write };
 allow slad vendor_shell_exec:file execute_no_trans;
 dontaudit slad self:capability dac_read_search;
 init_daemon_domain(slad)
-unix_socket_connect(slad, dnsproxyd, slad)
 unix_socket_connect(slad, dnsproxyd, netd)
-unix_socket_connect(slad, dnsproxyd, init)
-unix_socket_connect(slad, fwmarkd, slad)
 unix_socket_connect(slad, fwmarkd, netd)
-unix_socket_connect(slad, fwmarkd, init)
-unix_socket_connect(slad, property, slad)
-unix_socket_connect(slad, property, netd)
 set_prop(slad, vendor_slad_prop)
 net_domain(slad)

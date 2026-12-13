@@ -2,8 +2,6 @@ binder_call(hal_touchfeature_xiaomi_default, system_server)
 binder_use(hal_touchfeature_xiaomi_server)
 hal_server_domain(hal_touchfeature_xiaomi_default, hal_touchfeature_xiaomi)
 init_daemon_domain(hal_touchfeature_xiaomi_default)
-unix_socket_connect(hal_touchfeature_xiaomi_default, property, touchreport)
-unix_socket_connect(hal_touchfeature_xiaomi_default, property, tpevent)
 vndbinder_use(hal_touchfeature_xiaomi)
 
 set_prop(hal_touchfeature_xiaomi_default, vendor_touch_hostprocess_prop)
@@ -11,7 +9,7 @@ set_prop(hal_touchfeature_xiaomi_default, vendor_touchfeature_prop)
 
 allow hal_touchfeature_xiaomi touchfeature_device:chr_file rw_file_perms;
 allow hal_touchfeature_xiaomi_client hal_touchfeature_xiaomi_server:binder { call transfer };
-allow hal_touchfeature_xiaomi_client hal_touchfeature_xiaomi_server:fd *;
+allow hal_touchfeature_xiaomi_client hal_touchfeature_xiaomi_server:fd use;
 allow hal_touchfeature_xiaomi_client hal_touchfeature_xiaomi_service:service_manager find;
 allow hal_touchfeature_xiaomi_default fwk_sensor_hwservice:hwservice_manager find;
 allow hal_touchfeature_xiaomi_default fwk_sensor_service:service_manager find;
@@ -33,7 +31,6 @@ allow hal_touchfeature_xiaomi_default sysfs:file { getattr open read write };
 allow hal_touchfeature_xiaomi_default system_app:binder call;
 allow hal_touchfeature_xiaomi_default system_server:binder call;
 allow hal_touchfeature_xiaomi_default touchfeature_device:chr_file rw_file_perms;
-allow hal_touchfeature_xiaomi_default touchfeature_device:file { getattr map read };
 allow hal_touchfeature_xiaomi_default touchreport_data_file:dir rw_dir_perms;
 allow hal_touchfeature_xiaomi_default touchreport_data_file:file { open read };
 allow hal_touchfeature_xiaomi_default touchreport_exec:file entrypoint;

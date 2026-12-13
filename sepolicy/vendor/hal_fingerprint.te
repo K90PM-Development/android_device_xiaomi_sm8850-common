@@ -10,11 +10,9 @@ allow hal_fingerprint_default vendor_fingerprint_data_file:file create_file_perm
 allow hal_fingerprint_default vendor_fingerprint_data_file_fpdump:dir create_dir_perms;
 allow hal_fingerprint_default vendor_fingerprint_data_file_fpdump:file create_file_perms;
 allow hal_fingerprint_default platform_app:binder { call transfer };
-allow hal_fingerprint_default platform_app:binder transfer;
-allow hal_fingerprint_default platform_app:fd *;
+allow hal_fingerprint_default platform_app:fd use;
 allow hal_fingerprint_default system_app:binder { call transfer };
-allow hal_fingerprint_default system_app:binder transfer;
-allow hal_fingerprint_default system_app:fd *;
+allow hal_fingerprint_default system_app:fd use;
 allow hal_fingerprint_default sysfs:file write;
 allow hal_fingerprint_default vendor_sysfs_spss:dir search;
 allow hal_fingerprint_default vendor_sysfs_spss:file { open read };
@@ -22,11 +20,11 @@ allow hal_fingerprint_default uhid_device:chr_file rw_file_perms;
 allow hal_fingerprint_default vendor_sysfs_graphics:dir r_dir_perms;
 allow hal_fingerprint_default vendor_sysfs_graphics:file rw_file_perms;
 allow hal_fingerprint_default input_device:dir r_dir_perms;
-allow hal_fingerprint_default input_device:chr_file rwx_file_perms;
+allow hal_fingerprint_default input_device:chr_file rw_file_perms;
 allow hal_fingerprint_default mnt_vendor_file:dir search;
 allow hal_fingerprint_default vendor_dmabuf_qseecom_ta_heap_device:chr_file r_file_perms;
 allow hal_fingerprint_default vendor_dmabuf_qseecom_heap_device:chr_file r_file_perms;
-allow hal_fingerprint_default vendor_fingerprint_device:chr_file rwx_file_perms;
+allow hal_fingerprint_default vendor_fingerprint_device:chr_file rw_file_perms;
 allow hal_fingerprint_default vendor_qbt_device:chr_file { ioctl open read write };
 allow hal_fingerprint_default tee_device:chr_file rw_file_perms;
 allow hal_fingerprint_default self:netlink_socket create_socket_perms_no_ioctl;
@@ -36,5 +34,3 @@ allow hal_fingerprint_default surfaceflinger:binder transfer;
 allow hal_fingerprint_default same_process_hal_file:file ioctl;
 
 allowxperm hal_fingerprint_default self:unix_stream_socket ioctl { 0x6200 };
-
-set_prop(hal_fingerprint_default, vendor_qbt_device)
