@@ -49,13 +49,13 @@ value:2916
 [AID_VENDOR_THALES_AUTHSECRET]
 value:2917
 
-[vendor/bin/hw/android.hardware.security.keymint4-service.strongbox-nxp-qti]
+[vendor/bin/hw/android.hardware.security.keymint3-service.strongbox.nxp]
 mode: 0755
 user: AID_VENDOR_NXP_STRONGBOX
 group: AID_SYSTEM
 caps: SYS_ADMIN SYS_NICE WAKE_ALARM
 
-[vendor/bin/hw/android.hardware.weaver-service.nxp-qti]
+[vendor/bin/hw/android.hardware.weaver-service.nxp]
 mode: 0755
 user: AID_VENDOR_NXP_WEAVER
 group: AID_SYSTEM
@@ -281,4 +281,10 @@ caps: 0
 mode: 0771
 user: AID_ROOT
 group: AID_SYSTEM
+caps: 0
+
+[vendor/etc/perf/*]
+mode: 0600
+user: AID_ROOT
+group: AID_ROOT
 caps: 0
