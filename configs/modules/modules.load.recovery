@@ -352,7 +352,6 @@ secure_buffer.ko
 sg.ko
 si_core_module.ko
 slc_mpam.ko
-slc_perfmon.ko
 slim-qcom-ngd-ctrl.ko
 slimbus.ko
 smcinvoke_dlkm.ko

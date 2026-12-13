@@ -273,6 +273,7 @@ qti_userspace_cdev.ko
 qti-fixed-regulator.ko
 qti-glink-adc.ko
 qti-ocp-notifier.ko
+qts.ko
 radio-i2c-rtc6226-qca.ko
 rdbg.ko
 reboot-mode.ko
@@ -295,7 +296,6 @@ sc8581.ko
 sdca_registers_dlkm.ko
 simple_amp_dlkm.ko
 slc_mpam.ko
-slc_perfmon.ko
 slim-qcom-ngd-ctrl.ko
 slimbus.ko
 smem-mailbox.ko
