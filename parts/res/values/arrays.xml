@@ -4,8 +4,19 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <!-- MiSound mode picker entries.
-         Values map to MISOUND_PARAM_SUPER_EFFECT_PROFILE (param 31). -->
+    <!-- Bose 2.1 audio engine selector -->
+    <string-array name="misound_engine_entries" translatable="false">
+        <item>@string/misound_engine_classic</item>
+        <item>@string/misound_engine_balanced</item>
+    </string-array>
+
+    <string-array name="misound_engine_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+
+    <!-- MiSound / Bose mode picker entries.
+         Values map to Dolby profiles / MISOUND_PARAM_SUPER_EFFECT_PROFILE (param 31). -->
     <string-array name="misound_mode_entries" translatable="false">
         <item>@string/misound_mode_off</item>
         <item>@string/misound_mode_intelligent</item>

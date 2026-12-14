@@ -28,11 +28,13 @@ class MiSoundSettingsFragment :
     companion object {
         private const val TAG = "MiSoundSettingsFragment"
         private const val SETTING_KEY = "misound_enabled"
+        private const val ENGINE_SETTING_KEY = "misound_engine"
         private const val MODE_SETTING_KEY = "misound_mode"
         private const val SETTING_KEY_3D_SURROUND = "misound_3d_surround"
 
         private const val DEFAULT_ENABLED = 1
-        private const val DEFAULT_MODE = 1 // PROFILE_SURROUND (intelligent)
+        private const val DEFAULT_ENGINE = 0 // Bose Classic (Dolby 2.1)
+        private const val DEFAULT_MODE = 1 // Bass Boost
         private const val DEFAULT_TOGGLE = 0
 
         // Earpiece EQ keys (read/written by the XiaomiMiSound controller).
@@ -83,6 +85,18 @@ class MiSoundSettingsFragment :
 
         findPreference<SwitchPreferenceCompat>(SETTING_KEY)?.apply {
             isChecked = isEnabled
+            onPreferenceChangeListener = this@MiSoundSettingsFragment
+        }
+
+        val currentEngine = Settings.System.getIntForUser(
+            requireContext().contentResolver,
+            ENGINE_SETTING_KEY,
+            DEFAULT_ENGINE,
+            UserHandle.USER_CURRENT,
+        )
+        findPreference<ListPreference>(ENGINE_SETTING_KEY)?.apply {
+            value = currentEngine.toString()
+            summary = entry
             onPreferenceChangeListener = this@MiSoundSettingsFragment
         }
 
@@ -362,6 +376,21 @@ class MiSoundSettingsFragment :
                     if (isChecked) 1 else 0,
                     UserHandle.USER_CURRENT,
                 )
+            }
+            ENGINE_SETTING_KEY -> {
+                val engine = (newValue as String).toInt()
+                Log.d(TAG, "misound_engine -> $engine")
+                Settings.System.putIntForUser(
+                    requireContext().contentResolver,
+                    ENGINE_SETTING_KEY,
+                    engine,
+                    UserHandle.USER_CURRENT,
+                )
+                val listPref = preference as ListPreference
+                val idx = listPref.findIndexOfValue(newValue)
+                if (idx >= 0) {
+                    listPref.summary = listPref.entries[idx]
+                }
             }
             MODE_SETTING_KEY -> {
                 val mode = (newValue as String).toInt()

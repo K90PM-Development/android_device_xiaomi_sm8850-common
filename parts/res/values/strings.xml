@@ -18,9 +18,12 @@
     <string name="misound_enabled_summary">Route bass to the back speaker for 2.1 surround output</string>
     <string name="misound_mode_title">Mode</string>
     <string name="misound_mode_summary">Choose how the bottom speaker is driven</string>
-    <string name="misound_mode_off">Off</string>
-    <string name="misound_mode_intelligent">Intelligent</string>
-    <string name="misound_mode_standard">Standard</string>
+    <string name="misound_engine_title">Sound engine</string>
+    <string name="misound_engine_classic">Bose Classic (Dolby 2.1)</string>
+    <string name="misound_engine_balanced">Bose Balanced (MiSound)</string>
+    <string name="misound_mode_off">Default</string>
+    <string name="misound_mode_intelligent">Bass Boost</string>
+    <string name="misound_mode_standard">Clear Voice</string>
     <string name="misound_3d_surround_title">3D Surround</string>
     <string name="misound_3d_surround_summary">Enable 3D surround processing for stereo sources</string>
 

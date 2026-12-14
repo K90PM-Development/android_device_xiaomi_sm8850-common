@@ -18,9 +18,12 @@
     <string name="misound_enabled_summary">Выводит басы на задний динамик для объёмного звука 2.1</string>
     <string name="misound_mode_title">Режим</string>
     <string name="misound_mode_summary">Выберите, как работает нижний динамик</string>
-    <string name="misound_mode_off">Выключено</string>
-    <string name="misound_mode_intelligent">Интеллектуальный</string>
-    <string name="misound_mode_standard">Стандартный</string>
+    <string name="misound_engine_title">Звуковой движок</string>
+    <string name="misound_engine_classic">Bose Classic (Dolby 2.1)</string>
+    <string name="misound_engine_balanced">Bose Balanced (MiSound)</string>
+    <string name="misound_mode_off">По умолчанию</string>
+    <string name="misound_mode_intelligent">Усиление басов</string>
+    <string name="misound_mode_standard">Чёткий голос</string>
     <string name="misound_3d_surround_title">3D-звук</string>
     <string name="misound_3d_surround_summary">Включает обработку объёмного 3D-звука для стереоисточников</string>
 
