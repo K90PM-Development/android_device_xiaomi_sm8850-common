@@ -81,7 +81,7 @@ class MiSoundConstants {
         // is a no-op until a speaker profile is set, so a default-on switch
         // is safe.
         const val SETTING_KEY_EQ_ENABLED = "misound_eq_enabled"
-        const val DEFAULT_EQ_ENABLED = 1
+        const val DEFAULT_EQ_ENABLED = 0
 
         // Which speaker channels the EQ is applied to.
         const val SETTING_KEY_EQ_APPLY_EAR = "misound_eq_apply_ear"
@@ -107,6 +107,7 @@ class MiSoundConstants {
         // JSON has been written into the keys above, so the user's own edits
         // are never overwritten on later boots.
         const val SETTING_KEY_EQ_INITIALIZED = "misound_eq_initialized"
+        const val SETTING_KEY_EQ_MIGRATED_V2 = "misound_eq_migrated_v2"
 
         // ---- Per-output-device profiles (ported from EarpieceEQ v0.21) ----
         //

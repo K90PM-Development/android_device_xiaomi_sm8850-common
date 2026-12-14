@@ -29,6 +29,7 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_ENA
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_GAINS_BOTTOM_PREFIX
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_GAINS_PREFIX
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_INITIALIZED
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_MIGRATED_V2
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PREAMP
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PREAMP_BOTTOM
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PROFILES
@@ -264,6 +265,7 @@ internal class MiSoundEqController private constructor(private val context: Cont
         val resolver = context.contentResolver
         val user = UserHandle.USER_CURRENT
         if (Settings.System.getIntForUser(resolver, SETTING_KEY_EQ_INITIALIZED, 0, user) == 1) {
+            migrateLegacyBassCutIfNeeded(resolver, user)
             dlog(TAG, "eq defaults already imported")
             return
         }
@@ -300,12 +302,32 @@ internal class MiSoundEqController private constructor(private val context: Cont
             eq.setProfile(1, bPreamp, parseGains(prefs.optString("b_gains_$bCount", ""), bCount))
 
             Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_INITIALIZED, 1, user)
+            Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_MIGRATED_V2, 1, user)
             dlog(TAG, "earpiece EQ defaults imported from bundled backup")
         } catch (t: Throwable) {
             // Never block boot on a bad resource; the initialized flag is not
             // set, so the next boot retries.
             Log.e(TAG, "failed to import earpiece EQ defaults", t)
         }
+    }
+
+    private fun migrateLegacyBassCutIfNeeded(resolver: android.content.ContentResolver, user: Int) {
+        if (Settings.System.getIntForUser(resolver, SETTING_KEY_EQ_MIGRATED_V2, 0, user) == 1) {
+            return
+        }
+        val bGains = Settings.System.getStringForUser(
+            resolver,
+            "${SETTING_KEY_EQ_GAINS_BOTTOM_PREFIX}32",
+            user,
+        ) ?: ""
+        if (bGains.startsWith("-50.0,-50.0,-50.0,-50.0")) {
+            val eq = EqSettings(resolver)
+            eq.setProfile(1, 0f, FloatArray(EqBands.DEFAULT_COUNT))
+            Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_APPLY_BOTTOM, 0, user)
+            Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_ENABLED, 0, user)
+            Log.i(TAG, "Cleared legacy -50 dB bottom-speaker bass cut for 2.1 subwoofer")
+        }
+        Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_MIGRATED_V2, 1, user)
     }
 
     private fun parseGains(raw: String, n: Int): FloatArray {
