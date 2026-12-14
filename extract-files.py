@@ -175,7 +175,37 @@ blob_fixups: blob_fixups_user_type = {
     'odm/lib64/libmiface.so': blob_fixup()
         .call(blob_fixup_miface_weak_nonsecure),
     'vendor/lib64/libmisoundfx_aosp_aidl_ext.so': blob_fixup()
-        .call(blob_fixup_misoundfx_close_deadlock),
+        .call(blob_fixup_misoundfx_close_deadlock)
+        .replace_needed(
+            'android.hardware.audio.effect-V3-ndk.so',
+            'android.hardware.audio.effect-V4-ndk.so',
+        )
+        .replace_needed(
+            'android.media.audio.common.types-V4-ndk.so',
+            'android.media.audio.common.types-V5-ndk.so',
+        ),
+    'vendor/lib64/libswspatializeraidl_ext.so': blob_fixup()
+        .replace_needed(
+            'android.hardware.audio.effect-V3-ndk.so',
+            'android.hardware.audio.effect-V4-ndk.so',
+        )
+        .replace_needed(
+            'android.media.audio.common.types-V4-ndk.so',
+            'android.media.audio.common.types-V5-ndk.so',
+        ),
+    'vendor/lib64/soundfx/libspatializer_aosp_aidl_sve.so': blob_fixup()
+        .replace_needed(
+            'android.hardware.audio.core-V2-ndk.so',
+            'android.hardware.audio.core-V4-ndk.so',
+        )
+        .replace_needed(
+            'android.hardware.audio.effect-V3-ndk.so',
+            'android.hardware.audio.effect-V4-ndk.so',
+        )
+        .replace_needed(
+            'android.media.audio.common.types-V4-ndk.so',
+            'android.media.audio.common.types-V5-ndk.so',
+        ),
     (
         'vendor/etc/media_codecs_canoe_sku2.xml',
         'vendor/etc/media_codecs_canoe_sku3.xml',
