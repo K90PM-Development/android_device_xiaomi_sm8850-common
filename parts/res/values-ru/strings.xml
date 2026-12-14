@@ -27,6 +27,54 @@
     <string name="misound_3d_surround_title">3D-звук</string>
     <string name="misound_3d_surround_summary">Включает обработку объёмного 3D-звука для стереоисточников</string>
 
+    <string name="misound_cat_audio">Звуковой движок</string>
+
+    <!-- Native 10-band Graphic Equalizer -->
+    <string name="misound_cat_geq">Эквалайзер</string>
+    <string name="misound_geq_enabled_title">Графический эквалайзер</string>
+    <string name="misound_geq_enabled_summary">10-полосный аппаратный эквалайзер активного движка</string>
+    <string name="misound_geq_preset_title">Пресет</string>
+    <string name="misound_geq_custom_title">Настроить полосы эквалайзера</string>
+    <string name="misound_geq_summary_flat">По умолчанию (0.0 дБ)</string>
+    <string name="misound_geq_summary_active">Активных полос: %1$d</string>
+    <string name="misound_geq_preset_flat">Ровный</string>
+    <string name="misound_geq_preset_bass">Усиление баса</string>
+    <string name="misound_geq_preset_sub">Глубокий сабвуфер</string>
+    <string name="misound_geq_preset_rock">Рок</string>
+    <string name="misound_geq_preset_pop">Поп</string>
+    <string name="misound_geq_preset_jazz">Джаз</string>
+    <string name="misound_geq_preset_vocal">Вокал</string>
+    <string name="misound_geq_preset_treble">Высокие частоты</string>
+    <string name="misound_geq_preset_custom">Свой</string>
+
+    <!-- Dolby DAP (Bose Classic) tuning -->
+    <string name="misound_cat_dolby">Настройка Dolby</string>
+    <string name="misound_dolby_ieq_title">Интеллектуальный эквалайзер</string>
+    <string name="misound_dolby_ieq_off">Выкл</string>
+    <string name="misound_dolby_ieq_detailed">Детальный</string>
+    <string name="misound_dolby_ieq_balanced">Сбалансированный</string>
+    <string name="misound_dolby_ieq_warm">Тёплый</string>
+    <string name="misound_dolby_dialog_title">Усиление диалогов</string>
+    <string name="misound_dolby_dialog_summary">Повышает чёткость речи и вокала</string>
+    <string name="misound_dolby_dialog_amount_title">Уровень усиления диалогов</string>
+    <string name="misound_dolby_leveler_title">Выравнивание громкости</string>
+    <string name="misound_dolby_leveler_summary">Поддерживает стабильную громкость между треками</string>
+    <string name="misound_dolby_leveler_amount_title">Сила выравнивания громкости</string>
+    <string name="misound_dolby_virtual_bass_title">Виртуальный бас</string>
+    <string name="misound_dolby_virtual_bass_summary">Психоакустическое усиление низких частот</string>
+    <string name="misound_dolby_virtualizer_title">Виртуальный объёмный звук</string>
+    <string name="misound_dolby_virtualizer_summary">Расширяет звуковую сцену динамиков</string>
+
+    <!-- MiSound (Bose Balanced) tuning -->
+    <string name="misound_cat_misound">Настройка MiSound</string>
+    <string name="misound_scenario_title">Сценарий</string>
+    <string name="misound_scenario_default">По умолчанию</string>
+    <string name="misound_scenario_music">Музыка</string>
+    <string name="misound_scenario_movie">Кино</string>
+    <string name="misound_scenario_vocal">Вокал</string>
+    <string name="misound_scenario_auto">Авто</string>
+    <string name="misound_hifi_title">Hi-Fi звук</string>
+    <string name="misound_hifi_summary">Включить обработку MiSound Hi-Fi</string>
     <!-- Earpiece EQ (DynamicsProcessing pre-EQ on the speaker channels) -->
     <string name="eq_category_title">Эквалайзер разговорного динамика</string>
     <string name="eq_enabled_title">Включить эквалайзер разговорного динамика</string>

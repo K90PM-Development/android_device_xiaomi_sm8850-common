@@ -15,8 +15,7 @@
         <item>1</item>
     </string-array>
 
-    <!-- MiSound / Bose mode picker entries.
-         Values map to Dolby profiles / MISOUND_PARAM_SUPER_EFFECT_PROFILE (param 31). -->
+    <!-- MiSound / Bose mode picker entries -->
     <string-array name="misound_mode_entries" translatable="false">
         <item>@string/misound_mode_off</item>
         <item>@string/misound_mode_intelligent</item>
@@ -27,5 +26,62 @@
         <item>0</item>
         <item>1</item>
         <item>2</item>
+    </string-array>
+
+    <!-- Native 10-band Graphic Equalizer presets -->
+    <string-array name="misound_geq_preset_entries" translatable="false">
+        <item>@string/misound_geq_preset_flat</item>
+        <item>@string/misound_geq_preset_bass</item>
+        <item>@string/misound_geq_preset_sub</item>
+        <item>@string/misound_geq_preset_rock</item>
+        <item>@string/misound_geq_preset_pop</item>
+        <item>@string/misound_geq_preset_jazz</item>
+        <item>@string/misound_geq_preset_vocal</item>
+        <item>@string/misound_geq_preset_treble</item>
+        <item>@string/misound_geq_preset_custom</item>
+    </string-array>
+
+    <string-array name="misound_geq_preset_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+    </string-array>
+
+    <!-- Dolby Intelligent Equalizer presets -->
+    <string-array name="misound_dolby_ieq_entries" translatable="false">
+        <item>@string/misound_dolby_ieq_off</item>
+        <item>@string/misound_dolby_ieq_detailed</item>
+        <item>@string/misound_dolby_ieq_balanced</item>
+        <item>@string/misound_dolby_ieq_warm</item>
+    </string-array>
+
+    <string-array name="misound_dolby_ieq_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
+    <!-- MiSound scenario presets -->
+    <string-array name="misound_scenario_entries" translatable="false">
+        <item>@string/misound_scenario_default</item>
+        <item>@string/misound_scenario_music</item>
+        <item>@string/misound_scenario_movie</item>
+        <item>@string/misound_scenario_vocal</item>
+        <item>@string/misound_scenario_auto</item>
+    </string-array>
+
+    <string-array name="misound_scenario_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
     </string-array>
 </resources>

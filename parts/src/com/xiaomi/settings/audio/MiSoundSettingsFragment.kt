@@ -16,28 +16,58 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.ListPreference
 import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.SeekBarPreference
 import androidx.preference.SwitchPreferenceCompat
 import com.xiaomi.settings.R
 import java.util.Locale
 
 class MiSoundSettingsFragment :
-    PreferenceFragmentCompat(), Preference.OnPreferenceChangeListener,
-    EqBandEditDialog.Listener, BassEditDialog.Listener {
+    PreferenceFragmentCompat(),
+    Preference.OnPreferenceChangeListener,
+    EqBandEditDialog.Listener,
+    GraphicEqDialog.Listener {
 
     companion object {
         private const val TAG = "MiSoundSettingsFragment"
+
+        // Master / Bose 2.1 keys
         private const val SETTING_KEY = "misound_enabled"
         private const val ENGINE_SETTING_KEY = "misound_engine"
         private const val MODE_SETTING_KEY = "misound_mode"
-        private const val SETTING_KEY_3D_SURROUND = "misound_3d_surround"
 
         private const val DEFAULT_ENABLED = 1
         private const val DEFAULT_ENGINE = 0 // Bose Classic (Dolby 2.1)
         private const val DEFAULT_MODE = 1 // Bass Boost
-        private const val DEFAULT_TOGGLE = 0
 
-        // Earpiece EQ keys (read/written by the XiaomiMiSound controller).
+        // Category keys for engine-aware visibility
+        private const val CAT_BOSE_AUDIO = "cat_bose_audio"
+        private const val CAT_GRAPHIC_EQ = "cat_graphic_eq"
+        private const val CAT_DOLBY_TUNING = "cat_dolby_tuning"
+        private const val CAT_MISOUND_TUNING = "cat_misound_tuning"
+
+        // Native 10-band Graphic Equalizer
+        private const val GEQ_ENABLED_KEY = "misound_geq_enabled"
+        private const val GEQ_PRESET_KEY = "misound_geq_preset"
+        private const val GEQ_CUSTOM_KEY = "misound_geq_custom"
+        private const val GEQ_BANDS_KEY = "misound_geq_bands"
+
+        // Dolby DAP (Bose Classic)
+        private const val DOLBY_IEQ_KEY = "misound_dolby_ieq"
+        private const val DOLBY_DIALOG_ENABLE_KEY = "misound_dolby_dialog_enable"
+        private const val DOLBY_DIALOG_AMOUNT_KEY = "misound_dolby_dialog_amount"
+        private const val DOLBY_LEVELER_ENABLE_KEY = "misound_dolby_volume_leveler"
+        private const val DOLBY_LEVELER_AMOUNT_KEY = "misound_dolby_volume_leveler_amount"
+        private const val DOLBY_VIRTUAL_BASS_KEY = "misound_dolby_virtual_bass"
+        private const val DOLBY_VIRTUALIZER_KEY = "misound_dolby_surround_virtualizer"
+
+        // MiSound (Bose Balanced)
+        private const val MISOUND_SCENARIO_KEY = "misound_scenario"
+        private const val MISOUND_3D_SURROUND_KEY = "misound_3d_surround"
+        private const val MISOUND_HIFI_KEY = "misound_hifi"
+
+        // Per-speaker EarpieceEQ keys
         private const val EQ_ENABLED_KEY = "misound_eq_enabled"
         private const val EQ_APPLY_EAR_KEY = "misound_eq_apply_ear"
         private const val EQ_APPLY_BOTTOM_KEY = "misound_eq_apply_bottom"
@@ -49,16 +79,10 @@ class MiSoundSettingsFragment :
         private const val EQ_RESET_BOTTOM_KEY = "misound_eq_reset_bottom"
         private const val EQ_OUTPUT_KEY = "misound_eq_output"
         private const val EQ_FORGET_OUTPUT_KEY = "misound_eq_forget_output"
-        private const val BASS_EARPIECE_KEY = "misound_bass_edit_earpiece"
-        private const val BASS_BOTTOM_KEY = "misound_bass_edit_bottom"
     }
 
-    /**
-     * Settings of the output that is currently routed: the built-in speaker
-     * profile, or the connected device's own profile. Every read below goes
-     * through this, so editing headphones never touches the speaker tuning.
-     */
     private val eqSettings get() = EqSettings.active(requireContext().contentResolver)
+    private var preEditPreset: Int = 0
 
     private val routeObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
@@ -70,45 +94,37 @@ class MiSoundSettingsFragment :
         Log.d(TAG, "onCreatePreferences")
         setPreferencesFromResource(R.xml.settings_misound, rootKey)
 
-        val isEnabled = Settings.System.getIntForUser(
-            requireContext().contentResolver,
-            SETTING_KEY,
-            DEFAULT_ENABLED,
-            UserHandle.USER_CURRENT,
-        ) == 1
-        val currentMode = Settings.System.getIntForUser(
-            requireContext().contentResolver,
-            MODE_SETTING_KEY,
-            DEFAULT_MODE,
-            UserHandle.USER_CURRENT,
-        )
+        // Master & Bose 2.1
+        bindSwitch(SETTING_KEY, DEFAULT_ENABLED)
+        bindList(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
+        bindList(MODE_SETTING_KEY, DEFAULT_MODE)
 
-        findPreference<SwitchPreferenceCompat>(SETTING_KEY)?.apply {
-            isChecked = isEnabled
-            onPreferenceChangeListener = this@MiSoundSettingsFragment
+        // Native 10-band Graphic Equalizer
+        bindSwitch(GEQ_ENABLED_KEY, 0)
+        bindList(GEQ_PRESET_KEY, 0)
+        findPreference<Preference>(GEQ_CUSTOM_KEY)?.apply {
+            summary = geqSummary()
+            onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                showGraphicEqEditor()
+                true
+            }
         }
 
-        val currentEngine = Settings.System.getIntForUser(
-            requireContext().contentResolver,
-            ENGINE_SETTING_KEY,
-            DEFAULT_ENGINE,
-            UserHandle.USER_CURRENT,
-        )
-        findPreference<ListPreference>(ENGINE_SETTING_KEY)?.apply {
-            value = currentEngine.toString()
-            summary = entry
-            onPreferenceChangeListener = this@MiSoundSettingsFragment
-        }
+        // Dolby DAP (Bose Classic)
+        bindList(DOLBY_IEQ_KEY, 2)
+        bindSwitch(DOLBY_DIALOG_ENABLE_KEY, 1)
+        bindSeekBar(DOLBY_DIALOG_AMOUNT_KEY, 3)
+        bindSwitch(DOLBY_LEVELER_ENABLE_KEY, 0)
+        bindSeekBar(DOLBY_LEVELER_AMOUNT_KEY, 4)
+        bindSwitch(DOLBY_VIRTUAL_BASS_KEY, 1)
+        bindSwitch(DOLBY_VIRTUALIZER_KEY, 0)
 
-        val modePref = findPreference<ListPreference>(MODE_SETTING_KEY)
-        modePref?.apply {
-            value = currentMode.toString()
-            summary = entry
-            onPreferenceChangeListener = this@MiSoundSettingsFragment
-        }
+        // MiSound (Bose Balanced)
+        bindList(MISOUND_SCENARIO_KEY, 0)
+        bindSwitch(MISOUND_3D_SURROUND_KEY, 0)
+        bindSwitch(MISOUND_HIFI_KEY, 0)
 
-        bindToggle(SETTING_KEY_3D_SURROUND)
-
+        // Per-speaker EarpieceEQ
         bindEqToggle(EQ_ENABLED_KEY)
         bindEqToggle(EQ_APPLY_EAR_KEY)
         bindEqToggle(EQ_APPLY_BOTTOM_KEY)
@@ -147,15 +163,8 @@ class MiSoundSettingsFragment :
                 true
             }
         }
-        for ((key, spk) in listOf(BASS_EARPIECE_KEY to 0, BASS_BOTTOM_KEY to 1)) {
-            findPreference<Preference>(key)?.apply {
-                summary = bassSummary(spk)
-                onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                    showBassEditor(spk)
-                    true
-                }
-            }
-        }
+
+        refreshEngineVisibility()
     }
 
     override fun onStart() {
@@ -170,6 +179,7 @@ class MiSoundSettingsFragment :
 
     override fun onResume() {
         super.onResume()
+        refreshEngineVisibility()
         refreshOutputState()
     }
 
@@ -178,13 +188,29 @@ class MiSoundSettingsFragment :
         super.onStop()
     }
 
-    /**
-     * Shows which output the EQ currently applies to, explains when processing
-     * is paused, and disables the controls that do not apply to that output.
-     */
+    private fun refreshEngineVisibility(
+        enabledOverride: Boolean? = null,
+        engineOverride: Int? = null,
+    ) {
+        val resolver = requireContext().contentResolver
+        val masterEnabled = enabledOverride ?: (getSystemInt(SETTING_KEY, DEFAULT_ENABLED) == 1)
+        val engine = engineOverride ?: getSystemInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
+
+        findPreference<PreferenceCategory>(CAT_BOSE_AUDIO)?.isEnabled = masterEnabled
+        findPreference<PreferenceCategory>(CAT_GRAPHIC_EQ)?.isEnabled = masterEnabled
+        findPreference<PreferenceCategory>(CAT_DOLBY_TUNING)?.apply {
+            isVisible = engine == 0
+            isEnabled = masterEnabled
+        }
+        findPreference<PreferenceCategory>(CAT_MISOUND_TUNING)?.apply {
+            isVisible = engine == 1
+            isEnabled = masterEnabled
+        }
+        findPreference<Preference>(GEQ_CUSTOM_KEY)?.summary = geqSummary()
+    }
+
     private fun refreshOutputState() {
-        val context = context ?: return
-        val resolver = context.contentResolver
+        val resolver = requireContext().contentResolver
         val known = RouteProfilesUi.isKnown(resolver)
         val external = RouteProfilesUi.isExternal(resolver)
         val name = RouteProfilesUi.activeName(resolver)
@@ -201,16 +227,12 @@ class MiSoundSettingsFragment :
                 external && EqSettings(resolver).autoSuspend() ->
                     getString(R.string.eq_route_paused_hint)
                 external -> getString(R.string.eq_route_active_hint) +
-                    // Some devices (passive wired headphones, USB audio with
-                    // no serial) have no unique address, so their profile is
-                    // keyed by type and name and may be shared.
                     if (weak) "\n" + getString(R.string.eq_route_weak_hint) else ""
                 else -> ""
             }
             summary = if (hint.isEmpty()) label else "$label\n$hint"
         }
 
-        // The toggles show the active profile's values, not the global ones.
         bindEqToggle(EQ_ENABLED_KEY)
         bindEqToggle(EQ_APPLY_EAR_KEY)
         bindEqToggle(EQ_APPLY_BOTTOM_KEY)
@@ -219,84 +241,71 @@ class MiSoundSettingsFragment :
 
         val eqEnabled = eqSettings.enabled
         val childrenEnabled = known && eqEnabled
-        // Following the screen rotation only makes sense for the built-in
-        // speakers; an unidentified output pauses processing altogether.
         findPreference<Preference>(EQ_ENABLED_KEY)?.isEnabled = known
-        findPreference<SwitchPreferenceCompat>(EQ_AUTO_ROTATE_KEY)?.isEnabled =
-            !external && childrenEnabled
+        findPreference<SwitchPreferenceCompat>(EQ_AUTO_ROTATE_KEY)?.apply {
+            isVisible = eqEnabled
+            isEnabled = !external && childrenEnabled
+        }
         for (key in listOf(
+            EQ_OUTPUT_KEY,
             EQ_APPLY_EAR_KEY, EQ_APPLY_BOTTOM_KEY,
             EQ_EDIT_EARPIECE_KEY, EQ_EDIT_BOTTOM_KEY,
+            EQ_AUTO_SUSPEND_KEY,
             EQ_RESET_EARPIECE_KEY, EQ_RESET_BOTTOM_KEY,
-            BASS_EARPIECE_KEY, BASS_BOTTOM_KEY,
         )) {
-            findPreference<Preference>(key)?.isEnabled = childrenEnabled
+            findPreference<Preference>(key)?.apply {
+                isVisible = eqEnabled
+                isEnabled = if (key == EQ_OUTPUT_KEY || key == EQ_AUTO_SUSPEND_KEY) known else childrenEnabled
+            }
         }
-        findPreference<Preference>(EQ_FORGET_OUTPUT_KEY)?.isVisible = external && known
+        findPreference<Preference>(EQ_FORGET_OUTPUT_KEY)?.isVisible = eqEnabled && external && known
 
         findPreference<Preference>(EQ_EDIT_EARPIECE_KEY)?.summary = eqSummary(0)
         findPreference<Preference>(EQ_EDIT_BOTTOM_KEY)?.summary = eqSummary(1)
-        findPreference<Preference>(BASS_EARPIECE_KEY)?.summary = bassSummary(0)
-        findPreference<Preference>(BASS_BOTTOM_KEY)?.summary = bassSummary(1)
     }
 
-    /** One-line summary of a speaker's virtual bass stage. */
-    private fun bassSummary(spk: Int): String {
-        val b = BassSettings.active(requireContext().contentResolver)
-        return getString(
-            R.string.bass_bands_message,
-            b.strengthOf(spk),
-            b.bodyOf(spk),
-            getString(
-                if (b.limiterOf(spk)) R.string.bass_limiter_on else R.string.bass_limiter_off,
-            ),
+    private fun getSystemInt(key: String, default: Int): Int =
+        Settings.System.getIntForUser(
+            requireContext().contentResolver,
+            key,
+            default,
+            UserHandle.USER_CURRENT,
+        )
+
+    private fun putSystemInt(key: String, value: Int) {
+        Settings.System.putIntForUser(
+            requireContext().contentResolver,
+            key,
+            value,
+            UserHandle.USER_CURRENT,
         )
     }
 
-    private fun showBassEditor(spk: Int) {
-        val dialog = BassEditDialog.newInstance(spk)
-        dialog.setTargetFragment(this, 0)
-        dialog.show(parentFragmentManager, "bass_edit_$spk")
-    }
-
-    override fun onBassProfileEdited(
-        speaker: Int,
-        strength: Int,
-        body: Int,
-        limiter: Boolean,
-        ceiling: Float,
-    ) {
-        val b = BassSettings.active(requireContext().contentResolver)
-        val hadBass = b.strengthOf(speaker) > 0 || b.bodyOf(speaker) > 0 || b.limiterOf(speaker)
-        b.setStrength(speaker, strength)
-        b.setBody(speaker, body)
-        b.setLimiter(speaker, limiter)
-        b.setCeiling(speaker, ceiling)
-        // The bass stage only runs while the profile's EQ is enabled; turning
-        // it on here keeps the common case (bass without a custom EQ curve)
-        // from looking like the edit did nothing.
-        val nowBass = strength > 0 || body > 0 || limiter
-        if (!hadBass && nowBass) {
-            val s = eqSettings
-            if (!s.enabled) s.enabled = true
-        }
-        refreshOutputState()
-    }
-
-    private fun bindToggle(key: String) {
-        val checked = Settings.System.getIntForUser(
-            requireContext().contentResolver,
-            key,
-            DEFAULT_TOGGLE,
-            UserHandle.USER_CURRENT,
-        ) == 1
+    private fun bindSwitch(key: String, default: Int) {
         findPreference<SwitchPreferenceCompat>(key)?.apply {
-            isChecked = checked
+            isChecked = getSystemInt(key, default) == 1
             onPreferenceChangeListener = this@MiSoundSettingsFragment
         }
     }
 
-    /** Like [bindToggle], but the checked state comes from [EqSettings]. */
+    private fun bindList(key: String, default: Int) {
+        findPreference<ListPreference>(key)?.apply {
+            value = getSystemInt(key, default).toString()
+            summary = entry
+            onPreferenceChangeListener = this@MiSoundSettingsFragment
+        }
+    }
+
+    private fun bindSeekBar(key: String, default: Int) {
+        findPreference<SeekBarPreference>(key)?.apply {
+            min = 0
+            showSeekBarValue = true
+            updatesContinuously = false
+            value = getSystemInt(key, default).coerceIn(0, max)
+            onPreferenceChangeListener = this@MiSoundSettingsFragment
+        }
+    }
+
     private fun bindEqToggle(key: String) {
         val s = eqSettings
         val checked = when (key) {
@@ -313,7 +322,65 @@ class MiSoundSettingsFragment :
         }
     }
 
-    /** One-line summary of a speaker profile: preamp and how many bands are set. */
+    private fun currentGeqBands(): FloatArray {
+        val raw = Settings.System.getStringForUser(
+            requireContext().contentResolver,
+            GEQ_BANDS_KEY,
+            UserHandle.USER_CURRENT,
+        )
+        return GraphicEqPresets.parse(raw)
+    }
+
+    private fun writeGeqBands(gains: FloatArray) {
+        Settings.System.putStringForUser(
+            requireContext().contentResolver,
+            GEQ_BANDS_KEY,
+            GraphicEqPresets.format(gains),
+            UserHandle.USER_CURRENT,
+        )
+    }
+
+    private fun geqSummary(): String {
+        val gains = currentGeqBands()
+        val active = gains.count { it != 0f }
+        return if (active == 0) {
+            getString(R.string.misound_geq_summary_flat)
+        } else {
+            getString(R.string.misound_geq_summary_active, active)
+        }
+    }
+
+    private fun showGraphicEqEditor() {
+        preEditPreset = getSystemInt(GEQ_PRESET_KEY, 0)
+        val dialog = GraphicEqDialog.newInstance(currentGeqBands())
+        dialog.setTargetFragment(this, 0)
+        dialog.show(parentFragmentManager, "graphic_eq_edit")
+    }
+
+    override fun onGraphicEqLiveUpdate(gains: FloatArray) {
+        writeGeqBands(gains)
+    }
+
+    override fun onGraphicEqCommitted(gains: FloatArray) {
+        writeGeqBands(gains)
+        val matchingPreset = GraphicEqPresets.PRESETS.indexOfFirst { preset ->
+            preset.indices.all { kotlin.math.abs(preset[it] - gains[it]) < 0.05f }
+        }
+        val newPreset = if (matchingPreset >= 0) matchingPreset else GraphicEqPresets.PRESET_CUSTOM
+        putSystemInt(GEQ_PRESET_KEY, newPreset)
+        findPreference<ListPreference>(GEQ_PRESET_KEY)?.apply {
+            value = newPreset.toString()
+            summary = entry
+        }
+        findPreference<Preference>(GEQ_CUSTOM_KEY)?.summary = geqSummary()
+    }
+
+    override fun onGraphicEqCancelled(original: FloatArray) {
+        writeGeqBands(original)
+        putSystemInt(GEQ_PRESET_KEY, preEditPreset)
+        findPreference<Preference>(GEQ_CUSTOM_KEY)?.summary = geqSummary()
+    }
+
     private fun eqSummary(spk: Int): String {
         val s = eqSettings
         val gains = s.gainsOf(spk)
@@ -325,7 +392,6 @@ class MiSoundSettingsFragment :
         )
     }
 
-    /** Deletes the connected device's saved profile so it starts flat next time. */
     private fun confirmForgetOutput() {
         val resolver = requireContext().contentResolver
         val id = RouteProfilesUi.currentId(resolver)
@@ -369,54 +435,50 @@ class MiSoundSettingsFragment :
         when (preference.key) {
             SETTING_KEY -> {
                 val isChecked = newValue as Boolean
-                Log.d(TAG, "misound_enabled -> $isChecked")
-                Settings.System.putIntForUser(
-                    requireContext().contentResolver,
-                    SETTING_KEY,
-                    if (isChecked) 1 else 0,
-                    UserHandle.USER_CURRENT,
-                )
+                Log.d(TAG, "$SETTING_KEY -> $isChecked")
+                putSystemInt(SETTING_KEY, if (isChecked) 1 else 0)
+                refreshEngineVisibility(enabledOverride = isChecked)
             }
             ENGINE_SETTING_KEY -> {
                 val engine = (newValue as String).toInt()
-                Log.d(TAG, "misound_engine -> $engine")
-                Settings.System.putIntForUser(
-                    requireContext().contentResolver,
-                    ENGINE_SETTING_KEY,
-                    engine,
-                    UserHandle.USER_CURRENT,
-                )
-                val listPref = preference as ListPreference
-                val idx = listPref.findIndexOfValue(newValue)
-                if (idx >= 0) {
-                    listPref.summary = listPref.entries[idx]
+                Log.d(TAG, "$ENGINE_SETTING_KEY -> $engine")
+                putSystemInt(ENGINE_SETTING_KEY, engine)
+                updateListSummary(preference, newValue)
+                refreshEngineVisibility(engineOverride = engine)
+            }
+            MODE_SETTING_KEY, DOLBY_IEQ_KEY, MISOUND_SCENARIO_KEY -> {
+                val intVal = (newValue as String).toInt()
+                Log.d(TAG, "${preference.key} -> $intVal")
+                putSystemInt(preference.key, intVal)
+                updateListSummary(preference, newValue)
+            }
+            GEQ_PRESET_KEY -> {
+                val preset = (newValue as String).toInt()
+                Log.d(TAG, "$GEQ_PRESET_KEY -> $preset")
+                putSystemInt(GEQ_PRESET_KEY, preset)
+                updateListSummary(preference, newValue)
+                if (preset in GraphicEqPresets.PRESETS.indices) {
+                    writeGeqBands(GraphicEqPresets.PRESETS[preset])
+                    findPreference<Preference>(GEQ_CUSTOM_KEY)?.summary = geqSummary()
+                } else if (preset == GraphicEqPresets.PRESET_CUSTOM) {
+                    showGraphicEqEditor()
                 }
             }
-            MODE_SETTING_KEY -> {
-                val mode = (newValue as String).toInt()
-                Log.d(TAG, "misound_mode -> $mode")
-                Settings.System.putIntForUser(
-                    requireContext().contentResolver,
-                    MODE_SETTING_KEY,
-                    mode,
-                    UserHandle.USER_CURRENT,
-                )
-                // Update the visible summary to the new entry label.
-                val listPref = preference as ListPreference
-                val idx = listPref.findIndexOfValue(newValue)
-                if (idx >= 0) {
-                    listPref.summary = listPref.entries[idx]
-                }
-            }
-            SETTING_KEY_3D_SURROUND -> {
+            GEQ_ENABLED_KEY,
+            DOLBY_DIALOG_ENABLE_KEY,
+            DOLBY_LEVELER_ENABLE_KEY,
+            DOLBY_VIRTUAL_BASS_KEY,
+            DOLBY_VIRTUALIZER_KEY,
+            MISOUND_3D_SURROUND_KEY,
+            MISOUND_HIFI_KEY -> {
                 val isChecked = newValue as Boolean
                 Log.d(TAG, "${preference.key} -> $isChecked")
-                Settings.System.putIntForUser(
-                    requireContext().contentResolver,
-                    preference.key,
-                    if (isChecked) 1 else 0,
-                    UserHandle.USER_CURRENT,
-                )
+                putSystemInt(preference.key, if (isChecked) 1 else 0)
+            }
+            DOLBY_DIALOG_AMOUNT_KEY, DOLBY_LEVELER_AMOUNT_KEY -> {
+                val amount = newValue as Int
+                Log.d(TAG, "${preference.key} -> $amount")
+                putSystemInt(preference.key, amount)
             }
             EQ_ENABLED_KEY -> {
                 val s = eqSettings
@@ -427,26 +489,26 @@ class MiSoundSettingsFragment :
             EQ_APPLY_EAR_KEY -> {
                 val s = eqSettings
                 s.applyEarpiece = newValue as Boolean
-                Log.d(TAG, "$EQ_APPLY_EAR_KEY -> $newValue (profile=${s.profileId})")
             }
             EQ_APPLY_BOTTOM_KEY -> {
                 val s = eqSettings
                 s.applyBottom = newValue as Boolean
-                Log.d(TAG, "$EQ_APPLY_BOTTOM_KEY -> $newValue (profile=${s.profileId})")
             }
             EQ_AUTO_ROTATE_KEY, EQ_AUTO_SUSPEND_KEY -> {
-                // Device-wide controls, always written to the global keys.
-                Settings.System.putIntForUser(
-                    requireContext().contentResolver,
-                    preference.key,
-                    if (newValue as Boolean) 1 else 0,
-                    UserHandle.USER_CURRENT,
-                )
+                putSystemInt(preference.key, if (newValue as Boolean) 1 else 0)
                 if (preference.key == EQ_AUTO_SUSPEND_KEY) {
                     refreshOutputState()
                 }
             }
         }
         return true
+    }
+
+    private fun updateListSummary(preference: Preference, newValue: String) {
+        val listPref = preference as? ListPreference ?: return
+        val idx = listPref.findIndexOfValue(newValue)
+        if (idx >= 0) {
+            listPref.summary = listPref.entries[idx]
+        }
     }
 }

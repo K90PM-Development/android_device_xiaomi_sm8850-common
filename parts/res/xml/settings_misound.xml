@@ -14,35 +14,156 @@
         android:summary="@string/misound_enabled_summary"
         android:defaultValue="true" />
 
-    <ListPreference
-        android:key="misound_engine"
-        android:persistent="false"
-        android:dependency="misound_enabled"
-        android:title="@string/misound_engine_title"
-        android:summary="%s"
-        android:entries="@array/misound_engine_entries"
-        android:entryValues="@array/misound_engine_values"
-        android:defaultValue="0" />
+    <PreferenceCategory
+        android:key="cat_bose_audio"
+        android:title="@string/misound_cat_audio">
 
-    <ListPreference
-        android:key="misound_mode"
-        android:persistent="false"
-        android:dependency="misound_enabled"
-        android:title="@string/misound_mode_title"
-        android:summary="@string/misound_mode_summary"
-        android:entries="@array/misound_mode_entries"
-        android:entryValues="@array/misound_mode_values"
-        android:defaultValue="1" />
+        <ListPreference
+            android:key="misound_engine"
+            android:persistent="false"
+            android:title="@string/misound_engine_title"
+            android:summary="%s"
+            android:entries="@array/misound_engine_entries"
+            android:entryValues="@array/misound_engine_values"
+            android:defaultValue="0" />
 
-    <SwitchPreferenceCompat
-        android:key="misound_3d_surround"
-        android:persistent="false"
-        android:dependency="misound_enabled"
-        android:title="@string/misound_3d_surround_title"
-        android:summary="@string/misound_3d_surround_summary"
-        android:defaultValue="false" />
+        <ListPreference
+            android:key="misound_mode"
+            android:persistent="false"
+            android:title="@string/misound_mode_title"
+            android:summary="%s"
+            android:entries="@array/misound_mode_entries"
+            android:entryValues="@array/misound_mode_values"
+            android:defaultValue="1" />
 
-    <PreferenceCategory android:title="@string/eq_category_title">
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_graphic_eq"
+        android:title="@string/misound_cat_geq">
+
+        <SwitchPreferenceCompat
+            android:key="misound_geq_enabled"
+            android:persistent="false"
+            android:title="@string/misound_geq_enabled_title"
+            android:summary="@string/misound_geq_enabled_summary"
+            android:defaultValue="false" />
+
+        <ListPreference
+            android:key="misound_geq_preset"
+            android:persistent="false"
+            android:dependency="misound_geq_enabled"
+            android:title="@string/misound_geq_preset_title"
+            android:summary="%s"
+            android:entries="@array/misound_geq_preset_entries"
+            android:entryValues="@array/misound_geq_preset_values"
+            android:defaultValue="0" />
+
+        <Preference
+            android:key="misound_geq_custom"
+            android:dependency="misound_geq_enabled"
+            android:title="@string/misound_geq_custom_title" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_dolby_tuning"
+        android:title="@string/misound_cat_dolby">
+
+        <ListPreference
+            android:key="misound_dolby_ieq"
+            android:persistent="false"
+            android:title="@string/misound_dolby_ieq_title"
+            android:summary="%s"
+            android:entries="@array/misound_dolby_ieq_entries"
+            android:entryValues="@array/misound_dolby_ieq_values"
+            android:defaultValue="2" />
+
+        <SwitchPreferenceCompat
+            android:key="misound_dolby_dialog_enable"
+            android:persistent="false"
+            android:title="@string/misound_dolby_dialog_title"
+            android:summary="@string/misound_dolby_dialog_summary"
+            android:defaultValue="true" />
+
+        <SeekBarPreference
+            android:key="misound_dolby_dialog_amount"
+            android:persistent="false"
+            android:dependency="misound_dolby_dialog_enable"
+            android:title="@string/misound_dolby_dialog_amount_title"
+            android:max="16"
+            android:defaultValue="3" />
+
+        <SwitchPreferenceCompat
+            android:key="misound_dolby_volume_leveler"
+            android:persistent="false"
+            android:title="@string/misound_dolby_leveler_title"
+            android:summary="@string/misound_dolby_leveler_summary"
+            android:defaultValue="false" />
+
+        <SeekBarPreference
+            android:key="misound_dolby_volume_leveler_amount"
+            android:persistent="false"
+            android:dependency="misound_dolby_volume_leveler"
+            android:title="@string/misound_dolby_leveler_amount_title"
+            android:max="10"
+            android:defaultValue="4" />
+
+        <SwitchPreferenceCompat
+            android:key="misound_dolby_virtual_bass"
+            android:persistent="false"
+            android:title="@string/misound_dolby_virtual_bass_title"
+            android:summary="@string/misound_dolby_virtual_bass_summary"
+            android:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="misound_dolby_surround_virtualizer"
+            android:persistent="false"
+            android:title="@string/misound_dolby_virtualizer_title"
+            android:summary="@string/misound_dolby_virtualizer_summary"
+            android:defaultValue="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_misound_tuning"
+        android:title="@string/misound_cat_misound">
+
+        <ListPreference
+            android:key="misound_scenario"
+            android:persistent="false"
+            android:title="@string/misound_scenario_title"
+            android:summary="%s"
+            android:entries="@array/misound_scenario_entries"
+            android:entryValues="@array/misound_scenario_values"
+            android:defaultValue="0" />
+
+        <SwitchPreferenceCompat
+            android:key="misound_3d_surround"
+            android:persistent="false"
+            android:title="@string/misound_3d_surround_title"
+            android:summary="@string/misound_3d_surround_summary"
+            android:defaultValue="false" />
+
+        <SwitchPreferenceCompat
+            android:key="misound_hifi"
+            android:persistent="false"
+            android:title="@string/misound_hifi_title"
+            android:summary="@string/misound_hifi_summary"
+            android:defaultValue="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_speaker_eq"
+        android:title="@string/eq_category_title">
+
+        <SwitchPreferenceCompat
+            android:key="misound_eq_enabled"
+            android:persistent="false"
+            android:title="@string/eq_enabled_title"
+            android:summary="@string/eq_enabled_summary"
+            android:defaultValue="false" />
 
         <Preference
             android:key="misound_eq_output"
@@ -55,16 +176,8 @@
             android:summary="@string/eq_output_clear_summary" />
 
         <SwitchPreferenceCompat
-            android:key="misound_eq_enabled"
-            android:persistent="false"
-            android:title="@string/eq_enabled_title"
-            android:summary="@string/eq_enabled_summary"
-            android:defaultValue="false" />
-
-        <SwitchPreferenceCompat
             android:key="misound_eq_apply_ear"
             android:persistent="false"
-            android:dependency="misound_eq_enabled"
             android:title="@string/eq_apply_ear_title"
             android:summary="@string/eq_apply_ear_summary"
             android:defaultValue="false" />
@@ -72,35 +185,21 @@
         <SwitchPreferenceCompat
             android:key="misound_eq_apply_bottom"
             android:persistent="false"
-            android:dependency="misound_eq_enabled"
             android:title="@string/eq_apply_bottom_title"
             android:summary="@string/eq_apply_bottom_summary"
             android:defaultValue="false" />
 
         <Preference
             android:key="misound_eq_edit_earpiece"
-            android:dependency="misound_eq_enabled"
             android:title="@string/eq_edit_earpiece" />
 
         <Preference
             android:key="misound_eq_edit_bottom"
-            android:dependency="misound_eq_enabled"
             android:title="@string/eq_edit_bottom" />
-
-        <Preference
-            android:key="misound_bass_edit_earpiece"
-            android:dependency="misound_eq_enabled"
-            android:title="@string/bass_edit_earpiece" />
-
-        <Preference
-            android:key="misound_bass_edit_bottom"
-            android:dependency="misound_eq_enabled"
-            android:title="@string/bass_edit_bottom" />
 
         <SwitchPreferenceCompat
             android:key="misound_eq_auto_rotate"
             android:persistent="false"
-            android:dependency="misound_eq_enabled"
             android:title="@string/eq_auto_rotate_title"
             android:summary="@string/eq_auto_rotate_summary"
             android:defaultValue="true" />
@@ -114,13 +213,11 @@
 
         <Preference
             android:key="misound_eq_reset_earpiece"
-            android:dependency="misound_eq_enabled"
             android:title="@string/eq_reset_earpiece_title"
             android:summary="@string/eq_reset_summary" />
 
         <Preference
             android:key="misound_eq_reset_bottom"
-            android:dependency="misound_eq_enabled"
             android:title="@string/eq_reset_bottom_title"
             android:summary="@string/eq_reset_summary" />
 

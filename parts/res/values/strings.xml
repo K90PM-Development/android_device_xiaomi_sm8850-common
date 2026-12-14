@@ -27,6 +27,54 @@
     <string name="misound_3d_surround_title">3D Surround</string>
     <string name="misound_3d_surround_summary">Enable 3D surround processing for stereo sources</string>
 
+    <string name="misound_cat_audio">Sound engine</string>
+
+    <!-- Native 10-band Graphic Equalizer -->
+    <string name="misound_cat_geq">Equalizer</string>
+    <string name="misound_geq_enabled_title">Graphic equalizer</string>
+    <string name="misound_geq_enabled_summary">10-band hardware equalizer for the active sound engine</string>
+    <string name="misound_geq_preset_title">Preset</string>
+    <string name="misound_geq_custom_title">Adjust equalizer bands</string>
+    <string name="misound_geq_summary_flat">Flat (0.0 dB)</string>
+    <string name="misound_geq_summary_active">%1$d active bands</string>
+    <string name="misound_geq_preset_flat">Flat</string>
+    <string name="misound_geq_preset_bass">Bass Boost</string>
+    <string name="misound_geq_preset_sub">Deep Sub</string>
+    <string name="misound_geq_preset_rock">Rock</string>
+    <string name="misound_geq_preset_pop">Pop</string>
+    <string name="misound_geq_preset_jazz">Jazz</string>
+    <string name="misound_geq_preset_vocal">Vocal</string>
+    <string name="misound_geq_preset_treble">Treble Boost</string>
+    <string name="misound_geq_preset_custom">Custom</string>
+
+    <!-- Dolby DAP (Bose Classic) tuning -->
+    <string name="misound_cat_dolby">Dolby tuning</string>
+    <string name="misound_dolby_ieq_title">Intelligent equalizer</string>
+    <string name="misound_dolby_ieq_off">Off</string>
+    <string name="misound_dolby_ieq_detailed">Detailed</string>
+    <string name="misound_dolby_ieq_balanced">Balanced</string>
+    <string name="misound_dolby_ieq_warm">Warm</string>
+    <string name="misound_dolby_dialog_title">Dialogue enhancer</string>
+    <string name="misound_dolby_dialog_summary">Boost voice and dialogue clarity</string>
+    <string name="misound_dolby_dialog_amount_title">Dialogue boost level</string>
+    <string name="misound_dolby_leveler_title">Volume leveler</string>
+    <string name="misound_dolby_leveler_summary">Keep loudness consistent across tracks and apps</string>
+    <string name="misound_dolby_leveler_amount_title">Volume leveler strength</string>
+    <string name="misound_dolby_virtual_bass_title">Virtual bass</string>
+    <string name="misound_dolby_virtual_bass_summary">Psychoacoustic low-end enhancement</string>
+    <string name="misound_dolby_virtualizer_title">Surround virtualizer</string>
+    <string name="misound_dolby_virtualizer_summary">Widen speaker soundstage</string>
+
+    <!-- MiSound (Bose Balanced) tuning -->
+    <string name="misound_cat_misound">MiSound tuning</string>
+    <string name="misound_scenario_title">Scenario</string>
+    <string name="misound_scenario_default">Default</string>
+    <string name="misound_scenario_music">Music</string>
+    <string name="misound_scenario_movie">Movie</string>
+    <string name="misound_scenario_vocal">Vocal</string>
+    <string name="misound_scenario_auto">Auto</string>
+    <string name="misound_hifi_title">Hi-Fi audio</string>
+    <string name="misound_hifi_summary">Enable MiSound Hi-Fi processing</string>
     <!-- Earpiece EQ (DynamicsProcessing pre-EQ on the speaker channels) -->
     <string name="eq_category_title">Earpiece EQ</string>
     <string name="eq_enabled_title">Enable earpiece EQ</string>
