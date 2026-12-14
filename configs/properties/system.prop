@@ -36,3 +36,7 @@ remote_provisioning.enable_rkpd=true
 remote_provisioning.hostname=remoteprovisioning.googleapis.com
 remote_provisioning.strongbox.rkp_only=true
 remote_provisioning.use_cert_processor=false
+
+# Spoofing
+ro.evolution.spoof.pif=false
+ro.evolution.spoof.trickystore=false
