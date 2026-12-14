@@ -20,8 +20,18 @@ import android.provider.Settings
 import android.util.Log
 import androidx.preference.PreferenceManager
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_3D_SURROUND
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_DOLBY_DIALOG_AMOUNT
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_DOLBY_DIALOG_ENABLE
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_DOLBY_IEQ
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_DOLBY_SURROUND_VIRTUALIZER
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_DOLBY_VIRTUAL_BASS
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_DOLBY_VOLUME_LEVELER
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_DOLBY_VOLUME_LEVELER_AMOUNT
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_ENABLED
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_ENGINE
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_GEQ_ENABLED
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_MISOUND_HIFI
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_MISOUND_SCENARIO
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_MODE
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.EFFECT_PRIORITY
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.ENGINE_BOSE_BALANCED
@@ -34,7 +44,20 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.MODE_SETTING_KEY
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.PREF_ENABLE
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_3D_SURROUND
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_DOLBY_DIALOG_AMOUNT
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_DOLBY_DIALOG_ENABLE
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_DOLBY_IEQ
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_DOLBY_SURROUND_VIRTUALIZER
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_DOLBY_VIRTUAL_BASS
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_DOLBY_VOLUME_LEVELER
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_DOLBY_VOLUME_LEVELER_AMOUNT
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_GEQ_BANDS
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_GEQ_ENABLED
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_GEQ_PRESET
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_MISOUND_HIFI
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_MISOUND_SCENARIO
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.dlog
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.parseGeqBands
 
 /**
  * Singleton controller that owns the active global 2.1 audio engine on session 0:
@@ -42,8 +65,25 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.dlog
  *  - Bose Balanced: [MiSoundAudioEffect] (`libmisoundfx_aosp_aidl_ext.so`)
  */
 internal class MiSoundController private constructor(
-    private val context: Context
+    private val context: Context,
 ) {
+    private data class AudioConfig(
+        val engine: Int,
+        val mode: Int,
+        val surround3d: Int,
+        val miSoundScenario: Int,
+        val miSoundHifi: Boolean,
+        val geqEnabled: Boolean,
+        val geqBands: List<Float>,
+        val dolbyIeq: Int,
+        val dolbyDialogEnable: Boolean,
+        val dolbyDialogAmount: Int,
+        val dolbyVolumeLeveler: Boolean,
+        val dolbyVolumeLevelerAmount: Int,
+        val dolbyVirtualBass: Boolean,
+        val dolbySurroundVirtualizer: Boolean,
+    )
+
     private var dolbyEffect: DolbyAudioEffect? = null
     private var miSoundEffect: MiSoundAudioEffect? = null
     private val audioManager = context.getSystemService(AudioManager::class.java)!!
@@ -51,18 +91,25 @@ internal class MiSoundController private constructor(
     private var settingsObserver: ContentObserver? = null
 
     @Volatile
-    private var currentEngine: Int = DEFAULT_ENGINE
+    private var currentConfig: AudioConfig = AudioConfig(
+        engine = DEFAULT_ENGINE,
+        mode = DEFAULT_MODE,
+        surround3d = DEFAULT_3D_SURROUND,
+        miSoundScenario = DEFAULT_MISOUND_SCENARIO,
+        miSoundHifi = DEFAULT_MISOUND_HIFI == 1,
+        geqEnabled = DEFAULT_GEQ_ENABLED == 1,
+        geqBands = List(MiSoundConstants.GEQ_BAND_COUNT) { 0f },
+        dolbyIeq = DEFAULT_DOLBY_IEQ,
+        dolbyDialogEnable = DEFAULT_DOLBY_DIALOG_ENABLE == 1,
+        dolbyDialogAmount = DEFAULT_DOLBY_DIALOG_AMOUNT,
+        dolbyVolumeLeveler = DEFAULT_DOLBY_VOLUME_LEVELER == 1,
+        dolbyVolumeLevelerAmount = DEFAULT_DOLBY_VOLUME_LEVELER_AMOUNT,
+        dolbyVirtualBass = DEFAULT_DOLBY_VIRTUAL_BASS == 1,
+        dolbySurroundVirtualizer = DEFAULT_DOLBY_SURROUND_VIRTUALIZER == 1,
+    )
 
-    @Volatile
-    private var currentMode: Int = DEFAULT_MODE
-
-    @Volatile
-    private var current3dSurround: Int = DEFAULT_3D_SURROUND
-
-    private var lastPushedEngine = -1
-    private var lastPushedMode = -1
-    private var lastPushed3d = -1
     private var lastPushedInstance: Any? = null
+    private var lastPushedConfig: AudioConfig? = null
 
     private val playbackCallback = object : AudioPlaybackCallback() {
         override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
@@ -71,7 +118,7 @@ internal class MiSoundController private constructor(
             }
             dlog(TAG, "onPlaybackConfigChanged: isPlaying=$isPlaying")
             if (isPlaying) {
-                applyCurrentProfile(currentEngine, currentMode, force = false)
+                applyCurrentProfile(currentConfig, force = false)
             }
         }
     }
@@ -79,12 +126,12 @@ internal class MiSoundController private constructor(
     private val audioDeviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<AudioDeviceInfo>) {
             dlog(TAG, "onAudioDevicesAdded")
-            applyCurrentProfile(currentEngine, currentMode)
+            applyCurrentProfile(currentConfig, force = true)
         }
 
         override fun onAudioDevicesRemoved(removedDevices: Array<AudioDeviceInfo>) {
             dlog(TAG, "onAudioDevicesRemoved")
-            applyCurrentProfile(currentEngine, currentMode)
+            applyCurrentProfile(currentConfig, force = true)
         }
     }
 
@@ -109,11 +156,9 @@ internal class MiSoundController private constructor(
     fun onBootCompleted() {
         dlog(TAG, "onBootCompleted")
         val enabled = readEnabled()
-        val engine = readEngine()
-        val mode = readMode()
-        current3dSurround = readToggle(SETTING_KEY_3D_SURROUND, DEFAULT_3D_SURROUND)
-        dlog(TAG, "onBootCompleted: enabled=$enabled, engine=$engine, mode=$mode, 3d=$current3dSurround")
-        applyState(enabled, engine, mode)
+        val config = readAudioConfig()
+        dlog(TAG, "onBootCompleted: enabled=$enabled, engine=${config.engine}, mode=${config.mode}")
+        applyState(enabled, config)
     }
 
     fun registerSettingsObserver() {
@@ -121,12 +166,29 @@ internal class MiSoundController private constructor(
         val observer = object : ContentObserver(handler) {
             override fun onChange(selfChange: Boolean) {
                 dlog(TAG, "settings observer: onChange")
-                current3dSurround = readToggle(SETTING_KEY_3D_SURROUND, DEFAULT_3D_SURROUND)
-                applyState(readEnabled(), readEngine(), readMode())
+                applyState(readEnabled(), readAudioConfig())
             }
         }
         val resolver = context.contentResolver
-        for (key in arrayOf(SETTING_KEY, ENGINE_SETTING_KEY, MODE_SETTING_KEY, SETTING_KEY_3D_SURROUND)) {
+        val keys = arrayOf(
+            SETTING_KEY,
+            ENGINE_SETTING_KEY,
+            MODE_SETTING_KEY,
+            SETTING_KEY_3D_SURROUND,
+            SETTING_KEY_MISOUND_SCENARIO,
+            SETTING_KEY_MISOUND_HIFI,
+            SETTING_KEY_GEQ_ENABLED,
+            SETTING_KEY_GEQ_PRESET,
+            SETTING_KEY_GEQ_BANDS,
+            SETTING_KEY_DOLBY_IEQ,
+            SETTING_KEY_DOLBY_DIALOG_ENABLE,
+            SETTING_KEY_DOLBY_DIALOG_AMOUNT,
+            SETTING_KEY_DOLBY_VOLUME_LEVELER,
+            SETTING_KEY_DOLBY_VOLUME_LEVELER_AMOUNT,
+            SETTING_KEY_DOLBY_VIRTUAL_BASS,
+            SETTING_KEY_DOLBY_SURROUND_VIRTUALIZER,
+        )
+        for (key in keys) {
             resolver.registerContentObserver(
                 Settings.System.getUriFor(key),
                 false,
@@ -138,11 +200,10 @@ internal class MiSoundController private constructor(
         dlog(TAG, "registered Settings.System observers for all misound keys")
     }
 
-    private fun applyState(enabled: Boolean, engine: Int, mode: Int) {
-        currentEngine = engine
-        currentMode = mode
+    private fun applyState(enabled: Boolean, config: AudioConfig) {
+        currentConfig = config
         if (enabled) {
-            applyCurrentProfile(engine, mode)
+            applyCurrentProfile(config, force = true)
             registerCallbacks = true
         } else {
             registerCallbacks = false
@@ -150,13 +211,47 @@ internal class MiSoundController private constructor(
         }
     }
 
-    private fun readEnabled(): Boolean {
-        val sysValue = Settings.System.getIntForUser(
+    private fun readAudioConfig(): AudioConfig {
+        val rawBands = Settings.System.getStringForUser(
             context.contentResolver,
-            SETTING_KEY,
-            -1,
+            SETTING_KEY_GEQ_BANDS,
             UserHandle.USER_CURRENT,
         )
+        return AudioConfig(
+            engine = readInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE)
+                .takeIf { it in ENGINE_BOSE_CLASSIC..ENGINE_BOSE_BALANCED } ?: DEFAULT_ENGINE,
+            mode = readInt(MODE_SETTING_KEY, DEFAULT_MODE)
+                .takeIf { it in 0..2 } ?: DEFAULT_MODE,
+            surround3d = readToggle(SETTING_KEY_3D_SURROUND, DEFAULT_3D_SURROUND),
+            miSoundScenario = readInt(SETTING_KEY_MISOUND_SCENARIO, DEFAULT_MISOUND_SCENARIO)
+                .coerceIn(0, 4),
+            miSoundHifi = readToggle(SETTING_KEY_MISOUND_HIFI, DEFAULT_MISOUND_HIFI) == 1,
+            geqEnabled = readToggle(SETTING_KEY_GEQ_ENABLED, DEFAULT_GEQ_ENABLED) == 1,
+            geqBands = parseGeqBands(rawBands).toList(),
+            dolbyIeq = readInt(SETTING_KEY_DOLBY_IEQ, DEFAULT_DOLBY_IEQ).coerceIn(0, 3),
+            dolbyDialogEnable = readToggle(
+                SETTING_KEY_DOLBY_DIALOG_ENABLE, DEFAULT_DOLBY_DIALOG_ENABLE
+            ) == 1,
+            dolbyDialogAmount = readInt(
+                SETTING_KEY_DOLBY_DIALOG_AMOUNT, DEFAULT_DOLBY_DIALOG_AMOUNT
+            ).coerceIn(0, 16),
+            dolbyVolumeLeveler = readToggle(
+                SETTING_KEY_DOLBY_VOLUME_LEVELER, DEFAULT_DOLBY_VOLUME_LEVELER
+            ) == 1,
+            dolbyVolumeLevelerAmount = readInt(
+                SETTING_KEY_DOLBY_VOLUME_LEVELER_AMOUNT, DEFAULT_DOLBY_VOLUME_LEVELER_AMOUNT
+            ).coerceIn(0, 10),
+            dolbyVirtualBass = readToggle(
+                SETTING_KEY_DOLBY_VIRTUAL_BASS, DEFAULT_DOLBY_VIRTUAL_BASS
+            ) == 1,
+            dolbySurroundVirtualizer = readToggle(
+                SETTING_KEY_DOLBY_SURROUND_VIRTUALIZER, DEFAULT_DOLBY_SURROUND_VIRTUALIZER
+            ) == 1,
+        )
+    }
+
+    private fun readEnabled(): Boolean {
+        val sysValue = readInt(SETTING_KEY, -1)
         if (sysValue != -1) {
             return sysValue == 1
         }
@@ -168,35 +263,16 @@ internal class MiSoundController private constructor(
         }
     }
 
-    private fun readEngine(): Int {
-        val raw = Settings.System.getIntForUser(
-            context.contentResolver,
-            ENGINE_SETTING_KEY,
-            DEFAULT_ENGINE,
-            UserHandle.USER_CURRENT,
-        )
-        return if (raw in ENGINE_BOSE_CLASSIC..ENGINE_BOSE_BALANCED) raw else DEFAULT_ENGINE
-    }
-
-    private fun readMode(): Int {
-        val raw = Settings.System.getIntForUser(
-            context.contentResolver,
-            MODE_SETTING_KEY,
-            DEFAULT_MODE,
-            UserHandle.USER_CURRENT,
-        )
-        return if (raw in 0..2) raw else DEFAULT_MODE
-    }
-
-    private fun readToggle(key: String, default: Int): Int {
-        val raw = Settings.System.getIntForUser(
+    private fun readInt(key: String, default: Int): Int =
+        Settings.System.getIntForUser(
             context.contentResolver,
             key,
             default,
             UserHandle.USER_CURRENT,
         )
-        return if (raw == 1) 1 else 0
-    }
+
+    private fun readToggle(key: String, default: Int): Int =
+        if (readInt(key, default) == 1) 1 else 0
 
     private fun checkDolbyEffect(): DolbyAudioEffect {
         val existing = dolbyEffect
@@ -226,25 +302,19 @@ internal class MiSoundController private constructor(
         return MiSoundAudioEffect(EFFECT_PRIORITY, audioSession = 0).also { miSoundEffect = it }
     }
 
-    private fun applyCurrentProfile(
-        engine: Int,
-        mode: Int,
-        surround: Int = current3dSurround,
-        force: Boolean = true,
-    ) {
-        dlog(TAG, "applyCurrentProfile(engine=$engine, mode=$mode, surround=$surround, force=$force)")
-        if (engine == ENGINE_BOSE_CLASSIC) {
-            if (applyDolbyClassic(mode, force)) {
+    private fun applyCurrentProfile(config: AudioConfig, force: Boolean) {
+        dlog(TAG, "applyCurrentProfile(engine=${config.engine}, mode=${config.mode}, force=$force)")
+        if (config.engine == ENGINE_BOSE_CLASSIC) {
+            if (applyDolbyClassic(config, force)) {
                 return
             }
             Log.w(TAG, "DolbyAudioEffect unavailable, falling back to MiSound")
         }
-        applyMiSoundBalanced(mode, surround, force)
+        applyMiSoundBalanced(config, force)
     }
 
-    private fun applyDolbyClassic(mode: Int, force: Boolean): Boolean {
-        // Mutual exclusion: turn off MiSound before enabling Dolby DAP
-        if (miSoundEffect != null || lastPushedEngine == ENGINE_BOSE_BALANCED) {
+    private fun applyDolbyClassic(config: AudioConfig, force: Boolean): Boolean {
+        if (miSoundEffect != null || lastPushedConfig?.engine == ENGINE_BOSE_BALANCED) {
             disableMiSound()
         }
         val effect = try {
@@ -253,38 +323,65 @@ internal class MiSoundController private constructor(
             Log.e(TAG, "Failed to create DolbyAudioEffect", t)
             return false
         }
-        if (!force && effect === lastPushedInstance &&
-            lastPushedEngine == ENGINE_BOSE_CLASSIC && mode == lastPushedMode
-        ) {
+        if (!force && effect === lastPushedInstance && config == lastPushedConfig) {
             dlog(TAG, "applyDolbyClassic: unchanged, skipping")
             return true
         }
         return try {
             effect.setDsOn(true)
-            when (mode) {
+            val profile: Int
+            when (config.mode) {
                 1 -> {
-                    effect.setProfile(DolbyAudioEffect.PROFILE_BASS)
+                    profile = DolbyAudioEffect.PROFILE_BASS
+                    effect.setProfile(profile)
                     effect.setSelectedTuningDevice(DolbyAudioEffect.PORT_INTERNAL_SPEAKER, "speaker_bass")
-                    effect.setBassEnhancerEnabled(DolbyAudioEffect.PROFILE_BASS, false)
-                    effect.setVirtualBassEnabled(DolbyAudioEffect.PROFILE_BASS, true)
+                    effect.setBassEnhancerEnabled(profile, false)
                     setAudioParams("activeEffect=dolby", "speaker_effect_type=movie", "super_effect_type=1")
                 }
                 2 -> {
-                    effect.setProfile(DolbyAudioEffect.PROFILE_LOUDNESS)
+                    profile = DolbyAudioEffect.PROFILE_LOUDNESS
+                    effect.setProfile(profile)
                     effect.setSelectedTuningDevice(DolbyAudioEffect.PORT_INTERNAL_SPEAKER, "speaker_loudness")
                     setAudioParams("activeEffect=dolby", "speaker_effect_type=game", "super_effect_type=3")
                 }
                 else -> {
-                    effect.setProfile(DolbyAudioEffect.PROFILE_DEFAULT)
+                    profile = DolbyAudioEffect.PROFILE_DEFAULT
+                    effect.setProfile(profile)
                     effect.setSelectedTuningDevice(DolbyAudioEffect.PORT_INTERNAL_SPEAKER, "large_mode_speaker")
-                    effect.setVirtualBassEnabled(DolbyAudioEffect.PROFILE_DEFAULT, true)
                     setAudioParams("activeEffect=dolby", "speaker_effect_type=music", "super_effect_type=0")
                 }
             }
+
+            applyOpt("virtualBass") { effect.setVirtualBassEnabled(profile, config.dolbyVirtualBass) }
+            applyOpt("ieqPreset") { effect.setIeqPreset(profile, config.dolbyIeq) }
+            applyOpt("dialogEnable") { effect.setDialogEnhancerEnabled(profile, config.dolbyDialogEnable) }
+            if (config.dolbyDialogEnable) {
+                applyOpt("dialogAmount") { effect.setDialogEnhancerAmount(profile, config.dolbyDialogAmount) }
+            }
+            applyOpt("volumeLeveler") { effect.setVolumeLevelerEnabled(profile, config.dolbyVolumeLeveler) }
+            if (config.dolbyVolumeLeveler) {
+                applyOpt("volumeLevelerAmount") {
+                    effect.setVolumeLevelerAmount(profile, config.dolbyVolumeLevelerAmount)
+                }
+            }
+            applyOpt("speakerVirtualizer") {
+                effect.setSpeakerVirtualizerEnabled(profile, config.dolbySurroundVirtualizer)
+            }
+            applyOpt("dolbyGeq") {
+                if (config.geqEnabled) {
+                    effect.setGeqEnabled(profile, true)
+                    effect.setGeqBandGains(
+                        profile,
+                        DolbyAudioEffect.map10BandDbToDolby20(config.geqBands.toFloatArray()),
+                    )
+                } else {
+                    effect.setGeqBandGains(profile, IntArray(20))
+                    effect.setGeqEnabled(profile, false)
+                }
+            }
+
             lastPushedInstance = effect
-            lastPushedEngine = ENGINE_BOSE_CLASSIC
-            lastPushedMode = mode
-            lastPushed3d = -1
+            lastPushedConfig = config
             true
         } catch (t: Throwable) {
             Log.e(TAG, "applyDolbyClassic failed", t)
@@ -293,8 +390,8 @@ internal class MiSoundController private constructor(
         }
     }
 
-    private fun applyMiSoundBalanced(mode: Int, surround: Int, force: Boolean) {
-        if (dolbyEffect != null || lastPushedEngine == ENGINE_BOSE_CLASSIC) {
+    private fun applyMiSoundBalanced(config: AudioConfig, force: Boolean) {
+        if (dolbyEffect != null || lastPushedConfig?.engine == ENGINE_BOSE_CLASSIC) {
             disableDolby()
         }
         val effect = try {
@@ -303,25 +400,35 @@ internal class MiSoundController private constructor(
             Log.e(TAG, "Failed to create MiSoundAudioEffect", t)
             return
         }
-        if (!force && effect === lastPushedInstance &&
-            lastPushedEngine == ENGINE_BOSE_BALANCED &&
-            mode == lastPushedMode && surround == lastPushed3d
-        ) {
+        if (!force && effect === lastPushedInstance && config == lastPushedConfig) {
             dlog(TAG, "applyMiSoundBalanced: unchanged, skipping")
             return
         }
         try {
             effect.setBooleanParam(MISOUND_PARAM_EFFECT_ENABLE, true)
             effect.setEnabled(true)
-            effect.superEffectProfile = mode
-            effect.setBooleanParam(MISOUND_PARAM_3DSURROUND, surround == 1)
+            effect.superEffectProfile = config.mode
+            effect.setBooleanParam(MISOUND_PARAM_3DSURROUND, config.surround3d == 1)
+            applyOpt("miSoundScenario") { effect.setScenario(config.miSoundScenario) }
+            applyOpt("miSoundHifi") { effect.setHifiMode(config.miSoundHifi) }
+            applyOpt("miSoundGeq") {
+                effect.setAllEqBandLevels(
+                    if (config.geqEnabled) config.geqBands.toFloatArray() else FloatArray(10),
+                )
+            }
             setAudioParams("activeEffect=misound", "speaker_effect_type=music")
             lastPushedInstance = effect
-            lastPushedEngine = ENGINE_BOSE_BALANCED
-            lastPushedMode = mode
-            lastPushed3d = surround
+            lastPushedConfig = config
         } catch (t: Throwable) {
             Log.e(TAG, "applyMiSoundBalanced failed", t)
+        }
+    }
+
+    private inline fun applyOpt(name: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (t: Throwable) {
+            Log.w(TAG, "$name failed: ${t.message}")
         }
     }
 
@@ -351,9 +458,7 @@ internal class MiSoundController private constructor(
         disableMiSound()
         setAudioParams("activeEffect=none")
         lastPushedInstance = null
-        lastPushedEngine = -1
-        lastPushedMode = -1
-        lastPushed3d = -1
+        lastPushedConfig = null
     }
 
     private fun releaseDolby() {

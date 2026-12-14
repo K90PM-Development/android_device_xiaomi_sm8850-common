@@ -27,6 +27,9 @@ class MiSoundConstants {
         // table lives in EffectMiSoundContext::setParams(vector<uint8_t>) at
         // VA 0x5d8b4. Ids 3-8, 10, 12, 16-19, 21-22 are explicitly rejected
         // by the library ("unsupport parameters!") and are not listed here.
+        const val MISOUND_PARAM_EQ_LEVEL = 2               // 10-band EQ (param {2, band})
+        const val MISOUND_PARAM_HIFI_MODE = 8              // Hi-Fi toggle (0/1)
+        const val MISOUND_PARAM_SCENARIO = 15              // scenario (0..4)
         const val MISOUND_PARAM_3DSURROUND = 20              // 3D surround
         const val MISOUND_PARAM_EFFECT_ENABLE = 25           // master on/off
         const val MISOUND_PARAM_SUPER_EFFECT_PROFILE = 31    // 0/1/2 off/intelligent/standard
@@ -80,6 +83,39 @@ class MiSoundConstants {
         // Default value for the toggle. 0 = off so a user who has never
         // opened the sub-page gets the stock MiSound behaviour.
         const val DEFAULT_3D_SURROUND = 0
+
+        // ---- Unified native 10-band Graphic Equalizer ----
+        const val SETTING_KEY_GEQ_ENABLED = "misound_geq_enabled"
+        const val DEFAULT_GEQ_ENABLED = 0
+        const val SETTING_KEY_GEQ_PRESET = "misound_geq_preset"
+        const val DEFAULT_GEQ_PRESET = 0
+        const val SETTING_KEY_GEQ_BANDS = "misound_geq_bands"
+        const val GEQ_BAND_COUNT = 10
+        const val GEQ_MIN_DB = -12f
+        const val GEQ_MAX_DB = 12f
+        const val GEQ_PRESET_CUSTOM = 8
+
+        // ---- Dolby DAP (Bose Classic) tuning ----
+        const val SETTING_KEY_DOLBY_IEQ = "misound_dolby_ieq"
+        const val DEFAULT_DOLBY_IEQ = 2
+        const val SETTING_KEY_DOLBY_DIALOG_ENABLE = "misound_dolby_dialog_enable"
+        const val DEFAULT_DOLBY_DIALOG_ENABLE = 1
+        const val SETTING_KEY_DOLBY_DIALOG_AMOUNT = "misound_dolby_dialog_amount"
+        const val DEFAULT_DOLBY_DIALOG_AMOUNT = 3
+        const val SETTING_KEY_DOLBY_VOLUME_LEVELER = "misound_dolby_volume_leveler"
+        const val DEFAULT_DOLBY_VOLUME_LEVELER = 0
+        const val SETTING_KEY_DOLBY_VOLUME_LEVELER_AMOUNT = "misound_dolby_volume_leveler_amount"
+        const val DEFAULT_DOLBY_VOLUME_LEVELER_AMOUNT = 4
+        const val SETTING_KEY_DOLBY_VIRTUAL_BASS = "misound_dolby_virtual_bass"
+        const val DEFAULT_DOLBY_VIRTUAL_BASS = 1
+        const val SETTING_KEY_DOLBY_SURROUND_VIRTUALIZER = "misound_dolby_surround_virtualizer"
+        const val DEFAULT_DOLBY_SURROUND_VIRTUALIZER = 0
+
+        // ---- MiSound (Bose Balanced) tuning ----
+        const val SETTING_KEY_MISOUND_SCENARIO = "misound_scenario"
+        const val DEFAULT_MISOUND_SCENARIO = 0
+        const val SETTING_KEY_MISOUND_HIFI = "misound_hifi"
+        const val DEFAULT_MISOUND_HIFI = 0
 
         // ---- Earpiece EQ (DynamicsProcessing pre-EQ, ported from the
         // EarpieceEQ app in device/xiaomi/earpiece-eq-v0.12-source). ----
@@ -172,6 +208,16 @@ class MiSoundConstants {
         // Driver version reported by every readback; the module this tree
         // ships understood at least 21 at the time it was imported.
         const val EB_DRIVER_MIN_VERSION = 21
+
+        fun parseGeqBands(raw: String?): FloatArray {
+            val out = FloatArray(GEQ_BAND_COUNT)
+            if (raw.isNullOrBlank()) return out
+            val parts = raw.split(",")
+            for (i in 0 until minOf(parts.size, GEQ_BAND_COUNT)) {
+                out[i] = parts[i].trim().toFloatOrNull()?.coerceIn(GEQ_MIN_DB, GEQ_MAX_DB) ?: 0f
+            }
+            return out
+        }
 
         fun dlog(tag: String, msg: String) {
             if (Log.isLoggable(TAG, Log.DEBUG)) {

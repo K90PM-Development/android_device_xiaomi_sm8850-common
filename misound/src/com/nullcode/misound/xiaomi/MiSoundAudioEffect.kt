@@ -8,38 +8,27 @@ package com.nullcode.misound.xiaomi
 
 import android.media.audiofx.AudioEffect
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.EFFECT_TYPE_MISOUND
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.GEQ_BAND_COUNT
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.GEQ_MAX_DB
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.GEQ_MIN_DB
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.MISOUND_PARAM_EQ_LEVEL
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.MISOUND_PARAM_HIFI_MODE
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.MISOUND_PARAM_SCENARIO
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.MISOUND_PARAM_SUPER_EFFECT_PROFILE
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.dlog
+import java.util.Locale
 
 /**
  * AudioEffect subclass for the proprietary MiSound AIDL effect
  * (`libmisoundfx_aosp_aidl_ext.so`).
- *
- * The AIDL effect implements stereo -> quad upmix with bass extraction
- * (see `EffectMiSound::upmixStereoToQuad` and `EffectMiSoundContext::setParams`
- * in libmisoundfx_aosp_aidl_ext.so). It is inert until
- * [setSuperEffectProfile] is called with a profile value, at which point the
- * surround mode is engaged and the bottom speaker (WSA884x CH2) starts
- * reproducing the bass content.
  */
 class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
     EFFECT_TYPE_NULL,
     EFFECT_TYPE_MISOUND,
     priority,
-    audioSession
+    audioSession,
 ) {
 
-    /**
-     * Sets the MiSound "super effect" profile. Stock log line proves the call:
-     *
-     *   [AudioEffect.setParameter(int, int)] Effect: MiSound
-     *     -> Param: MISOUND_PARAM_SUPER_EFFECT_PROFILE (31 / 0x1f)
-     *     -> Value: 0 (0x0)
-     *
-     * The vendor library treats param 31 as the super-effect profile selector
-     * and value 0 as "surround" (the mode that does the bass extraction for the
-     * bottom speaker).
-     */
     var superEffectProfile: Int
         get() = getIntParam(MISOUND_PARAM_SUPER_EFFECT_PROFILE)
         set(value) {
@@ -47,23 +36,34 @@ class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
             setIntParam(MISOUND_PARAM_SUPER_EFFECT_PROFILE, value)
         }
 
-    /**
-     * Sends a 4-byte int param to the effect. The vendor's AIDL dispatcher
-     * sees a [paramId, value] pair (paramId at the first 4 bytes of the wire
-     * payload, value at the next 4, little-endian). See
-     * `EffectMiSoundContext::setParams(vector<uint8_t>)` in
-     * `libmisoundfx_aosp_aidl_ext.so` for the per-id handling.
-     */
+    fun setEqBandLevel(band: Int, levelDb: Float) {
+        val param = intArrayOf(MISOUND_PARAM_EQ_LEVEL, band.coerceIn(0, GEQ_BAND_COUNT - 1))
+        val value = String.format(Locale.US, "%.1f", levelDb.coerceIn(GEQ_MIN_DB, GEQ_MAX_DB))
+            .toByteArray(Charsets.US_ASCII)
+        checkStatus(setParameter(param, value))
+    }
+
+    fun setAllEqBandLevels(levelsDb: FloatArray) {
+        for (band in 0 until GEQ_BAND_COUNT) {
+            setEqBandLevel(band, if (band < levelsDb.size) levelsDb[band] else 0f)
+        }
+    }
+
+    fun setScenario(scenario: Int) {
+        dlog(TAG, "setScenario($scenario)")
+        setIntParam(MISOUND_PARAM_SCENARIO, scenario.coerceIn(0, 4))
+    }
+
+    fun setHifiMode(enabled: Boolean) {
+        dlog(TAG, "setHifiMode($enabled)")
+        setBooleanParam(MISOUND_PARAM_HIFI_MODE, enabled)
+    }
+
     fun setIntParam(param: Int, value: Int) {
         dlog(TAG, "setIntParam(param=$param, value=$value)")
         checkStatus(setParameter(param, value))
     }
 
-    /**
-     * Convenience wrapper that writes a boolean as 0/1 to [param]. The
-     * MiSound toggles (3D surround, master effect enable) use this 0/1
-     * convention on the vendor side.
-     */
     fun setBooleanParam(param: Int, enabled: Boolean) {
         setIntParam(param, if (enabled) 1 else 0)
     }

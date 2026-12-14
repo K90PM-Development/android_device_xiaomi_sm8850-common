@@ -11,6 +11,8 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.dlog
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.UUID
+import kotlin.math.ln
+import kotlin.math.roundToInt
 
 /**
  * AudioEffect wrapper for the proprietary Dolby DAP HW effect
@@ -56,6 +58,40 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         setDapParameter(profile, DS_PARAM_VIRTUAL_BASS_ENABLE, intArrayOf(if (enable) 1 else 0))
     }
 
+    fun setIeqPreset(profile: Int, preset: Int) {
+        setDapParameter(profile, DS_PARAM_IEQ_PRESET, intArrayOf(preset.coerceIn(0, 3)))
+    }
+
+    fun setDialogEnhancerEnabled(profile: Int, enable: Boolean) {
+        setDapParameter(profile, DS_PARAM_DIALOG_ENHANCER_ENABLE, intArrayOf(if (enable) 1 else 0))
+    }
+
+    fun setDialogEnhancerAmount(profile: Int, amount: Int) {
+        setDapParameter(profile, DS_PARAM_DIALOG_ENHANCER_AMOUNT, intArrayOf(amount.coerceIn(0, 16)))
+    }
+
+    fun setVolumeLevelerEnabled(profile: Int, enable: Boolean) {
+        setDapParameter(profile, DS_PARAM_VOLUME_LEVELER_ENABLE, intArrayOf(if (enable) 1 else 0))
+    }
+
+    fun setVolumeLevelerAmount(profile: Int, amount: Int) {
+        setDapParameter(profile, DS_PARAM_VOLUME_LEVELER_AMOUNT, intArrayOf(amount.coerceIn(0, 10)))
+    }
+
+    fun setSpeakerVirtualizerEnabled(profile: Int, enable: Boolean) {
+        setDapParameter(profile, DS_PARAM_SPEAKER_VIRTUALIZER, intArrayOf(if (enable) 1 else 0))
+    }
+
+    fun setGeqEnabled(profile: Int, enable: Boolean) {
+        setDapParameter(profile, DS_PARAM_GEQ_ENABLE, intArrayOf(if (enable) 1 else 0))
+    }
+
+    fun setGeqBandGains(profile: Int, gains20: IntArray) {
+        require(gains20.size == 20) { "Dolby GEQ requires exactly 20 bands, got ${gains20.size}" }
+        val clamped = IntArray(20) { gains20[it].coerceIn(-192, 192) }
+        setDapParameter(profile, DS_PARAM_GEQ_BAND_GAINS, clamped)
+    }
+
     private fun setDapParameter(profile: Int, paramId: Int, values: IntArray) {
         val payload = IntArray(4 + values.size)
         payload[0] = EFFECT_PARAM_PROFILE_PARAMETER
@@ -88,12 +124,56 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         private const val EFFECT_PARAM_PROFILE_PARAMETER = 16777216
         private const val EFFECT_PARAM_PROFILE = 167772160
 
+        private const val DS_PARAM_SPEAKER_VIRTUALIZER = 102
+        private const val DS_PARAM_VOLUME_LEVELER_ENABLE = 103
+        private const val DS_PARAM_IEQ_PRESET = 104
+        private const val DS_PARAM_DIALOG_ENHANCER_ENABLE = 105
+        private const val DS_PARAM_GEQ_ENABLE = 106
+        private const val DS_PARAM_DIALOG_ENHANCER_AMOUNT = 108
+        private const val DS_PARAM_GEQ_BAND_GAINS = 110
         private const val DS_PARAM_BASS_ENABLE = 111
         private const val DS_PARAM_VIRTUAL_BASS_ENABLE = 112
+        private const val DS_PARAM_VOLUME_LEVELER_AMOUNT = 116
 
         const val PORT_INTERNAL_SPEAKER = 0
         const val PROFILE_DEFAULT = 0
         const val PROFILE_BASS = 1
         const val PROFILE_LOUDNESS = 2
+
+        private val SRC_FREQS_10 = floatArrayOf(
+            31f, 62f, 125f, 250f, 500f, 1000f, 2000f, 4000f, 8000f, 16000f,
+        )
+        private val DOLBY_FREQS_20 = floatArrayOf(
+            47f, 141f, 234f, 328f, 469f, 656f, 844f, 1031f, 1313f, 1688f,
+            2250f, 3000f, 3750f, 4688f, 5813f, 7125f, 9000f, 11250f, 13875f, 19688f,
+        )
+        private val SRC_LOG_FREQS = FloatArray(SRC_FREQS_10.size) { ln(SRC_FREQS_10[it]) }
+
+        /**
+         * Log-frequency linear interpolation of a 10-band dB curve onto Dolby's
+         * 20 hardware GEQ bands in Q4 fixed-point (gain * 16, clamped to +-12 dB).
+         */
+        fun map10BandDbToDolby20(bands10: FloatArray): IntArray {
+            val gains = FloatArray(SRC_FREQS_10.size) {
+                if (it < bands10.size) bands10[it] else 0f
+            }
+            return IntArray(DOLBY_FREQS_20.size) { i ->
+                val targetLog = ln(DOLBY_FREQS_20[i])
+                val db = when {
+                    targetLog <= SRC_LOG_FREQS.first() -> gains.first()
+                    targetLog >= SRC_LOG_FREQS.last() -> gains.last()
+                    else -> {
+                        var idx = 0
+                        while (idx < SRC_LOG_FREQS.size - 2 && targetLog > SRC_LOG_FREQS[idx + 1]) {
+                            idx++
+                        }
+                        val t = (targetLog - SRC_LOG_FREQS[idx]) /
+                            (SRC_LOG_FREQS[idx + 1] - SRC_LOG_FREQS[idx])
+                        gains[idx] + t * (gains[idx + 1] - gains[idx])
+                    }
+                }
+                (db * 16f).roundToInt().coerceIn(-192, 192)
+            }
+        }
     }
 }
