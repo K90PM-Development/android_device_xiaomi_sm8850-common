@@ -1,0 +1,13 @@
+type thermalscene_app, domain, coredomain;
+
+typeattribute thermalscene_app mlstrustedsubject;
+
+app_domain(thermalscene_app)
+
+allow thermalscene_app app_api_service:service_manager find;
+allow thermalscene_app system_api_service:service_manager find;
+allow thermalscene_app system_app_data_file:dir create_dir_perms;
+allow thermalscene_app system_app_data_file:file create_file_perms;
+allow thermalscene_app sysfs:dir search;
+allow thermalscene_app sysfs_thermal:dir search;
+allow thermalscene_app sysfs_thermal:file rw_file_perms;

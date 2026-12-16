@@ -419,7 +419,8 @@ PRODUCT_COPY_FILES += \
 
 # Thermal
 PRODUCT_PACKAGES += \
-    android.hardware.thermal-service.qti
+    android.hardware.thermal-service.qti \
+    ThermalScene
 
 # Touchfeature
 $(call soong_config_set,xiaomi,disable_touchfeature_aidl,true)
