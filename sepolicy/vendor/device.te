@@ -13,3 +13,6 @@ type mitee_client_device, dev_type;
 
 # Touchfeature
 type touchfeature_device, dev_type;
+
+# VisDisplay (Novatek D2)
+type vis_display_device, dev_type;

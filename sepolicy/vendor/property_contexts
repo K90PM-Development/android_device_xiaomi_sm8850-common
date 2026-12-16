@@ -260,3 +260,6 @@ ro.vendor.touch.touchscheduler.enable  u:object_r:vendor_touchfeature_prop:s0
 ro.vendor.touchfeature.type            u:object_r:vendor_touchfeature_prop:s0
 vendor.panel.                          u:object_r:vendor_panel_info_prop:s0
 vendor.touchfeature.                   u:object_r:vendor_touchfeature_prop:s0
+
+# VisDisplay (Novatek D2)
+vendor.novatek.dualdpu.ack             u:object_r:vendor_novatek_dualdpu_ack_prop:s0 exact string

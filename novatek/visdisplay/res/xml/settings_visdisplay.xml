@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/visdisplay_title">
+
+    <Preference
+        android:key="visdisplay_status"
+        android:title="@string/visdisplay_status_title"
+        android:summary="@string/visdisplay_status_off"
+        android:selectable="false" />
+
+    <SwitchPreferenceCompat
+        android:key="visdisplay_toggle"
+        android:title="@string/visdisplay_toggle_title"
+        android:summary="@string/visdisplay_toggle_summary"
+        android:persistent="false" />
+
+    <ListPreference
+        android:key="visdisplay_quick_preset"
+        android:title="@string/visdisplay_quick_preset_title"
+        android:dialogTitle="@string/visdisplay_quick_preset_title"
+        android:entries="@array/visdisplay_quick_preset_entries"
+        android:entryValues="@array/visdisplay_quick_preset_values"
+        android:persistent="false" />
+
+    <PreferenceCategory android:title="@string/visdisplay_category_tuning">
+
+        <ListPreference
+            android:key="visdisplay_gex_mode"
+            android:title="@string/visdisplay_gex_mode_title"
+            android:dialogTitle="@string/visdisplay_gex_mode_title"
+            android:entries="@array/visdisplay_gex_mode_entries"
+            android:entryValues="@array/visdisplay_gex_mode_values"
+            android:persistent="false" />
+
+        <ListPreference
+            android:key="visdisplay_lut_mode"
+            android:title="@string/visdisplay_lut_mode_title"
+            android:dialogTitle="@string/visdisplay_lut_mode_title"
+            android:entries="@array/visdisplay_lut_mode_entries"
+            android:entryValues="@array/visdisplay_lut_mode_values"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/visdisplay_category_apps">
+
+        <SwitchPreferenceCompat
+            android:key="visdisplay_auto_switch"
+            android:title="@string/visdisplay_auto_switch_title"
+            android:summary="@string/visdisplay_auto_switch_summary"
+            android:persistent="false" />
+
+        <Preference
+            android:key="visdisplay_apps"
+            android:title="@string/visdisplay_apps_title"
+            android:summary="@string/visdisplay_apps_summary_none" />
+
+        <ListPreference
+            android:key="visdisplay_default_game"
+            android:title="@string/visdisplay_default_game_title"
+            android:dialogTitle="@string/visdisplay_default_game_title"
+            android:entries="@array/visdisplay_default_game_entries"
+            android:entryValues="@array/visdisplay_default_game_values"
+            android:persistent="false" />
+
+        <ListPreference
+            android:key="visdisplay_default_video"
+            android:title="@string/visdisplay_default_video_title"
+            android:dialogTitle="@string/visdisplay_default_video_title"
+            android:entries="@array/visdisplay_default_video_entries"
+            android:entryValues="@array/visdisplay_default_video_values"
+            android:persistent="false" />
+
+    </PreferenceCategory>
+
+    <Preference
+        android:key="visdisplay_reset"
+        android:title="@string/visdisplay_reset_title" />
+
+    <com.android.settingslib.widget.FooterPreference
+        android:title="@string/visdisplay_footer"
+        android:selectable="false" />
+</PreferenceScreen>

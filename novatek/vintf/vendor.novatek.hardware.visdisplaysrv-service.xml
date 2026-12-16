@@ -1,0 +1,7 @@
+<manifest version="1.0" type="device">
+    <hal format="aidl">
+        <name>vendor.novatek.hardware.visdisplaysrv</name>
+        <version>1</version>
+        <fqname>IVisdisplaysrv/default</fqname>
+    </hal>
+</manifest>

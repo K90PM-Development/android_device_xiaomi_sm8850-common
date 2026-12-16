@@ -210,4 +210,11 @@
             <instance>default</instance>
         </interface>
     </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.novatek.hardware.visdisplaysrv</name>
+        <interface>
+            <name>IVisdisplaysrv</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
 </compatibility-matrix>

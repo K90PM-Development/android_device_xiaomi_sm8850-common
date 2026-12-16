@@ -1,0 +1,21 @@
+typeattribute novavis_app mlstrustedsubject;
+
+app_domain(novavis_app)
+
+allow novavis_app activity_service:service_manager find;
+allow novavis_app activity_task_service:service_manager find;
+allow novavis_app app_api_service:service_manager find;
+allow novavis_app system_api_service:service_manager find;
+allow novavis_app display_service:service_manager find;
+allow novavis_app surfaceflinger_service:service_manager find;
+allow novavis_app window_service:service_manager find;
+allow novavis_app hal_visdisplaysrv_service:service_manager find;
+
+binder_call(novavis_app, hal_visdisplaysrv_default)
+binder_call(novavis_app, surfaceflinger)
+
+set_prop(novavis_app, novatek_dualdpu_prop)
+
+allow novavis_app system_app_data_file:dir create_dir_perms;
+allow novavis_app system_app_data_file:file create_file_perms;
+allow novavis_app system_app_data_file:lnk_file create_file_perms;

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">VisDisplay</string>
+    <string name="visdisplay_title">D2 Display</string>
+    <string name="visdisplay_tile_label">D2 Display</string>
+    <string name="visdisplay_apps_title">Per-app profiles</string>
+
+    <string name="visdisplay_status_title">Status</string>
+    <string name="visdisplay_status_unavailable">Unavailable (HAL not ready)</string>
+    <string name="visdisplay_status_off">Off (AnalogBypass)</string>
+    <string name="visdisplay_status_active">%1$s (usecase %2$d)</string>
+    <string name="visdisplay_status_error">Error: %1$s</string>
+
+    <string name="visdisplay_toggle_title">Enable D2 enhancement</string>
+    <string name="visdisplay_toggle_summary">Toggle D2 processing for the current screen</string>
+    <string name="visdisplay_quick_preset_title">Quick preset</string>
+
+    <string name="visdisplay_category_tuning">Game tuning</string>
+    <string name="visdisplay_gex_mode_title">GEX AI SR profile</string>
+    <string name="visdisplay_lut_mode_title">3D LUT color</string>
+
+    <string name="visdisplay_category_apps">Per-app auto-switch</string>
+    <string name="visdisplay_auto_switch_title">Auto-switch by app</string>
+    <string name="visdisplay_auto_switch_summary">Apply configured D2 presets automatically when switching apps</string>
+    <string name="visdisplay_apps_summary_none">No apps configured</string>
+    <string name="visdisplay_apps_summary_count">%1$d apps configured</string>
+    <string name="visdisplay_default_game_title">Default for games</string>
+    <string name="visdisplay_default_video_title">Default for videos</string>
+
+    <string name="visdisplay_reset_title">Reset to defaults</string>
+    <string name="visdisplay_reset_message">Reset all D2 presets, tuning options, and per-app rules?</string>
+    <string name="visdisplay_reset_action">Reset</string>
+    <string name="visdisplay_footer">Automatically switches SDM to DualDPU (disables Partial Update) while active to avoid panel corruption, and locks refresh rate to 120 Hz for optical-flow MEMC.</string>
+
+    <string name="visdisplay_preset_off">Off</string>
+    <string name="visdisplay_preset_video_hdr">Video HDR</string>
+    <string name="visdisplay_preset_game_sr_hdr">Game SR + HDR</string>
+    <string name="visdisplay_preset_game_memc_60">Game MEMC (60→120)</string>
+    <string name="visdisplay_preset_game_full_60">Game Full Combo (60→120)</string>
+    <string name="visdisplay_preset_auto">Auto (default)</string>
+    <string name="visdisplay_preset_force_off">Force Off</string>
+
+    <string name="visdisplay_apps_loading">Loading installed apps…</string>
+    <string name="visdisplay_app_category_game">Game</string>
+    <string name="visdisplay_app_category_video">Video</string>
+
+    <string name="visdisplay_app_preset_title">D2 preset</string>
+    <string name="visdisplay_app_gex_default">Use global default</string>
+    <string name="visdisplay_app_scale_title">Render resolution scale</string>
+    <string name="visdisplay_app_scale_footer">Render scale uses Android PlatformCompat downscaling so D2 GEX/LDSR can reconstruct fewer GPU-rendered pixels. Preset and GEX apply live; render scale takes effect on next app launch.</string>
+    <string name="visdisplay_app_scale_restart_hint">Relaunch the app for render scale to take effect</string>
+    <string name="visdisplay_app_scale_failed">Failed to update render scale override</string>
+
+    <string-array name="visdisplay_quick_preset_entries">
+        <item>@string/visdisplay_preset_video_hdr</item>
+        <item>@string/visdisplay_preset_game_sr_hdr</item>
+        <item>@string/visdisplay_preset_game_memc_60</item>
+        <item>@string/visdisplay_preset_game_full_60</item>
+    </string-array>
+    <string-array name="visdisplay_quick_preset_values">
+        <item>video_hdr</item>
+        <item>game_sr_hdr</item>
+        <item>game_memc_60</item>
+        <item>game_full_60</item>
+    </string-array>
+
+    <string-array name="visdisplay_gex_mode_entries">
+        <item>Off</item>
+        <item>1 - Genshin / Anime (GEX_GENSHIN)</item>
+        <item>2 - Zenless Zone Zero (GEX_ZERO)</item>
+        <item>3 - Honkai: Star Rail (GEX_STAR)</item>
+        <item>4 - Honor of Kings (GEX_HONOR)</item>
+        <item>5 - PUBG / Peacekeeper (GEX_PUBG)</item>
+        <item>6 - CrossFire (GEX_FIRE)</item>
+        <item>7 - Delta Force (GEX_DELTAFORCE)</item>
+        <item>8 - Mobile Legends (GEX_bangbang)</item>
+        <item>9 - Call of Duty (GEX_callofduty)</item>
+    </string-array>
+    <string-array name="visdisplay_gex_mode_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+    </string-array>
+
+    <string-array name="visdisplay_lut_mode_entries">
+        <item>Off</item>
+        <item>LUT 1</item>
+        <item>LUT 2</item>
+        <item>LUT 3</item>
+        <item>LUT 4</item>
+        <item>LUT 5</item>
+        <item>LUT 6</item>
+    </string-array>
+    <string-array name="visdisplay_lut_mode_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+    </string-array>
+
+    <string-array name="visdisplay_default_game_entries">
+        <item>@string/visdisplay_preset_off</item>
+        <item>@string/visdisplay_preset_game_sr_hdr</item>
+        <item>@string/visdisplay_preset_game_memc_60</item>
+        <item>@string/visdisplay_preset_game_full_60</item>
+    </string-array>
+    <string-array name="visdisplay_default_game_values">
+        <item>off</item>
+        <item>game_sr_hdr</item>
+        <item>game_memc_60</item>
+        <item>game_full_60</item>
+    </string-array>
+
+    <string-array name="visdisplay_default_video_entries">
+        <item>@string/visdisplay_preset_off</item>
+        <item>@string/visdisplay_preset_video_hdr</item>
+    </string-array>
+    <string-array name="visdisplay_default_video_values">
+        <item>off</item>
+        <item>video_hdr</item>
+    </string-array>
+
+    <string-array name="visdisplay_app_preset_entries">
+        <item>@string/visdisplay_preset_auto</item>
+        <item>@string/visdisplay_preset_force_off</item>
+        <item>@string/visdisplay_preset_video_hdr</item>
+        <item>@string/visdisplay_preset_game_sr_hdr</item>
+        <item>@string/visdisplay_preset_game_memc_60</item>
+        <item>@string/visdisplay_preset_game_full_60</item>
+    </string-array>
+    <string-array name="visdisplay_app_preset_values">
+        <item>auto</item>
+        <item>off</item>
+        <item>video_hdr</item>
+        <item>game_sr_hdr</item>
+        <item>game_memc_60</item>
+        <item>game_full_60</item>
+    </string-array>
+
+    <string-array name="visdisplay_app_gex_entries">
+        <item>@string/visdisplay_app_gex_default</item>
+        <item>Off</item>
+        <item>1 - Genshin / Anime (GEX_GENSHIN)</item>
+        <item>2 - Zenless Zone Zero (GEX_ZERO)</item>
+        <item>3 - Honkai: Star Rail (GEX_STAR)</item>
+        <item>4 - Honor of Kings (GEX_HONOR)</item>
+        <item>5 - PUBG / Peacekeeper (GEX_PUBG)</item>
+        <item>6 - CrossFire (GEX_FIRE)</item>
+        <item>7 - Delta Force (GEX_DELTAFORCE)</item>
+        <item>8 - Mobile Legends (GEX_bangbang)</item>
+        <item>9 - Call of Duty (GEX_callofduty)</item>
+    </string-array>
+    <string-array name="visdisplay_app_gex_values">
+        <item>-1</item>
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+    </string-array>
+
+    <string-array name="visdisplay_app_scale_entries">
+        <item>Native (100%)</item>
+        <item>90%</item>
+        <item>85%</item>
+        <item>80%</item>
+        <item>75%</item>
+        <item>70%</item>
+        <item>60%</item>
+    </string-array>
+    <string-array name="visdisplay_app_scale_values">
+        <item>0</item>
+        <item>90</item>
+        <item>85</item>
+        <item>80</item>
+        <item>75</item>
+        <item>70</item>
+        <item>60</item>
+    </string-array>
+</resources>

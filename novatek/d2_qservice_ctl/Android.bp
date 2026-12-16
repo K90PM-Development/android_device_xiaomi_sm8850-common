@@ -1,0 +1,17 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "d2_qservice_ctl",
+    device_specific: true,
+    init_rc: ["d2_qservice_ctl.rc"],
+    srcs: ["d2_qservice_ctl.cpp"],
+    shared_libs: [
+        "libbase",
+        "libbinder",
+        "liblog",
+        "libutils",
+    ],
+}

@@ -1,0 +1,2 @@
+get_prop(novavis_app, vendor_novatek_dualdpu_ack_prop)
+get_prop(novavis_app, vendor_displayfeature_prop)

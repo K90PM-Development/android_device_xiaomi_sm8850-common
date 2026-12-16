@@ -1,0 +1,4 @@
+service d2_qservice_ctl /odm/bin/d2_qservice_ctl
+    class late_start
+    user system
+    group system

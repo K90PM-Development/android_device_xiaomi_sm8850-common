@@ -155,6 +155,15 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.config-V13-ndk.vendor \
     vendor.qti.hardware.display.demura-service
 
+ifeq ($(TARGET_USES_NOVATEK_VISDISPLAY),true)
+PRODUCT_PACKAGES += \
+    vendor.novatek.hardware.visdisplaysrv-service \
+    vendor.novatek.hardware.visdisplaysrv-V1-ndk \
+    vendor.qti.hardware.display.config-V12-ndk.vendor \
+    d2_qservice_ctl \
+    VisDisplay
+endif
+
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.jazzhand.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml
 

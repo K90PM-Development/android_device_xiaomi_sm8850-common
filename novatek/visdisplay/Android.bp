@@ -1,0 +1,28 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+android_app {
+    name: "VisDisplay",
+    certificate: "platform",
+    defaults: ["SettingsLibDefaults"],
+    srcs: ["src/**/*.kt"],
+    platform_apis: true,
+    privileged: true,
+    system_ext_specific: true,
+    required: ["privapp-permissions-visdisplay.xml"],
+    static_libs: [
+        "androidx.core_core",
+        "androidx.preference_preference",
+        "com.google.android.material_material",
+        "org.lineageos.settings.resources",
+    ],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-visdisplay.xml",
+    src: "privapp-permissions-visdisplay.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}

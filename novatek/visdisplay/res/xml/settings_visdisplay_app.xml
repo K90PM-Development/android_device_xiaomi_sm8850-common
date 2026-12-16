@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/visdisplay_apps_title">
+
+    <ListPreference
+        android:key="app_preset"
+        android:title="@string/visdisplay_app_preset_title"
+        android:dialogTitle="@string/visdisplay_app_preset_title"
+        android:entries="@array/visdisplay_app_preset_entries"
+        android:entryValues="@array/visdisplay_app_preset_values"
+        android:persistent="false" />
+
+    <ListPreference
+        android:key="app_gex_mode"
+        android:title="@string/visdisplay_gex_mode_title"
+        android:dialogTitle="@string/visdisplay_gex_mode_title"
+        android:entries="@array/visdisplay_app_gex_entries"
+        android:entryValues="@array/visdisplay_app_gex_values"
+        android:persistent="false" />
+
+    <ListPreference
+        android:key="app_scale"
+        android:title="@string/visdisplay_app_scale_title"
+        android:dialogTitle="@string/visdisplay_app_scale_title"
+        android:entries="@array/visdisplay_app_scale_entries"
+        android:entryValues="@array/visdisplay_app_scale_values"
+        android:persistent="false" />
+
+    <com.android.settingslib.widget.FooterPreference
+        android:title="@string/visdisplay_app_scale_footer"
+        android:selectable="false" />
+</PreferenceScreen>

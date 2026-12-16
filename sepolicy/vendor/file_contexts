@@ -70,6 +70,9 @@
 /(vendor|system/vendor)/bin/hw/vendor\.xiaomi\.hardware\.displayfeature_aidl-service u:object_r:vendor_hal_displayfeature_xiaomi_default_exec:s0
 /dev/mi_display/disp_feature u:object_r:vendor_displayfeature_device:s0
 /dev/mi_display/disp_log u:object_r:vendor_displaylog_device:s0
+/dev/vis_display_spidev u:object_r:vis_display_device:s0
+/(odm|vendor/odm)/bin/d2_qservice_ctl u:object_r:d2_qservice_ctl_exec:s0
+/(odm|vendor/odm)/bin/hw/vendor\.novatek\.hardware\.visdisplaysrv-service u:object_r:hal_visdisplaysrv_default_exec:s0
 
 # Dumpstate
 /vendor/bin/hw/android\.hardware\.dumpstate-service\.xiaomi u:object_r:hal_dumpstate_impl_exec:s0

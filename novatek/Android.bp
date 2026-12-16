@@ -1,0 +1,28 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_prebuilt_library_shared {
+    name: "vendor.novatek.hardware.visdisplaysrv-V1-ndk",
+    device_specific: true,
+    check_elf_files: false,
+    srcs: ["lib64/vendor.novatek.hardware.visdisplaysrv-V1-ndk.so"],
+    strip: {
+        none: true,
+    },
+}
+
+cc_prebuilt_binary {
+    name: "vendor.novatek.hardware.visdisplaysrv-service",
+    device_specific: true,
+    relative_install_path: "hw",
+    check_elf_files: false,
+    srcs: ["bin/vendor.novatek.hardware.visdisplaysrv-service"],
+    strip: {
+        none: true,
+    },
+    init_rc: ["init/vendor.novatek.hardware.visdisplaysrv-service.rc"],
+    vintf_fragments: ["vintf/vendor.novatek.hardware.visdisplaysrv-service.xml"],
+    required: ["vendor.novatek.hardware.visdisplaysrv-V1-ndk"],
+}

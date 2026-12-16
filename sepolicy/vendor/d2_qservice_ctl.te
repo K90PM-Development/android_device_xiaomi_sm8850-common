@@ -1,0 +1,11 @@
+type d2_qservice_ctl, domain;
+type d2_qservice_ctl_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(d2_qservice_ctl)
+vndbinder_use(d2_qservice_ctl)
+
+allow d2_qservice_ctl vendor_qdisplay_service:service_manager find;
+hal_client_domain(d2_qservice_ctl, hal_graphics_composer)
+
+get_prop(d2_qservice_ctl, novatek_dualdpu_prop)
+set_prop(d2_qservice_ctl, vendor_novatek_dualdpu_ack_prop)
