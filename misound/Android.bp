@@ -20,12 +20,22 @@ android_app {
         "org.lineageos.settings.resources",
     ],
 
-    required: ["preinstalled-packages-platform-misound.xml"],
+    required: [
+        "preinstalled-packages-platform-misound.xml",
+        "privapp-permissions-xiaomi-misound.xml",
+    ],
 }
 
 prebuilt_etc {
     name: "preinstalled-packages-platform-misound.xml",
     src: "preinstalled-packages-platform-misound.xml",
     sub_dir: "sysconfig",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-xiaomi-misound.xml",
+    src: "privapp-permissions-xiaomi-misound.xml",
+    sub_dir: "permissions",
     system_ext_specific: true,
 }

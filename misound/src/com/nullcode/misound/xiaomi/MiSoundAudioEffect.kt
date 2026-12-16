@@ -59,6 +59,17 @@ class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         setBooleanParam(MISOUND_PARAM_HIFI_MODE, enabled)
     }
 
+    fun setVolume(volume: Int) {
+        val clamped = volume.coerceIn(0, MiSoundConstants.SPEAKER_VOLUME_MAX)
+        dlog(TAG, "setVolume($clamped)")
+        setIntParam(MiSoundConstants.MISOUND_PARAM_VOLUME, clamped)
+    }
+
+    fun setEffectEnabled(enabled: Boolean) {
+        dlog(TAG, "setEffectEnabled($enabled)")
+        checkStatus(super.setEnabled(enabled))
+    }
+
     fun setIntParam(param: Int, value: Int) {
         dlog(TAG, "setIntParam(param=$param, value=$value)")
         checkStatus(setParameter(param, value))

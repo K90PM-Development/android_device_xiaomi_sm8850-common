@@ -33,7 +33,7 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
     fun setDsOn(enable: Boolean) {
         dlog(TAG, "setDsOn($enable)")
         checkStatus(setParameter(EFFECT_PARAM_CPDP_VALUES, int32Array(EFFECT_PARAM_EFFECT_ENABLE, 1, if (enable) 1 else 0)))
-        super.setEnabled(enable)
+        checkStatus(super.setEnabled(enable))
     }
 
     fun setProfile(profile: Int) {
