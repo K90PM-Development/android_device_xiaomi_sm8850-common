@@ -23,6 +23,7 @@ persist.data.df.ul_mode=5
 persist.data.wda.enable=true
 persist.rmnet.data.enable=true
 persist.vendor.data.mode=concurrent
+ro.vendor.use_data_netmgrd=true
 
 # NFC
 ro.nfc.port=I2C
