@@ -9,6 +9,7 @@
     hal_touchfeature_xiaomi_default_exec
     hal_touchfeature_xiaomi_service
     novavis_app
+    parts_app
     novatek_dualdpu_prop
     hal_visdisplaysrv_default
     hal_visdisplaysrv_default_exec
