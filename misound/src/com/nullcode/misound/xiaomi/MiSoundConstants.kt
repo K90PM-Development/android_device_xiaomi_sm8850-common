@@ -168,50 +168,6 @@ class MiSoundConstants {
         const val SETTING_KEY_EQ_ROUTE_NAME = "misound_eq_route_name"
         const val SETTING_KEY_EQ_ROUTE_WEAK = "misound_eq_route_weak"
 
-        // ---- Earpiece virtual bass AIDL effect (libearpiecebass_aidl.so) ----
-        //
-        // Prebuilt blob from the EarpieceEQ companion module, registered in
-        // configs/audio/audio_effects_config.xml. It is driven directly from
-        // this app (platform_apis) through the hidden AudioEffect
-        // setParameter/getParameter(byte[], byte[]) overloads, so neither the
-        // upstream root daemon nor any Magisk module is needed.
-        val EFFECT_TYPE_EARPIECE_BASS =
-            java.util.UUID.fromString("29bc18a1-73e0-4a2b-91d2-3e47b8502c10")
-        val EFFECT_UUID_EARPIECE_BASS =
-            java.util.UUID.fromString("39bc18a1-73e0-4a2b-91d2-3e47b8502c10")
-
-        // Param ids understood by EarpieceBass.cpp::setParameterSpecific. The
-        // payload is a little-endian int32 array laid out as
-        // [0, 4, vsize_bytes, param_id, ...values], which is exactly what the
-        // legacy effect_param_t looks like after the AIDL conversion copies it
-        // into DefaultExtension.bytes.
-        const val EB_PARAM_VIRTUAL_BASS = 1000        // 2 values  (L/R strength %)
-        const val EB_PARAM_BODY = 1001                // 4 values  (+body %)
-        const val EB_PARAM_LIMITED = 1003             // 8 values  (+limiter + ceiling)
-        const val EB_PARAM_ADVANCED = 1005            // 22 values (+band/auto/meters)
-
-        // Readback keys, answered with [0, 4, size, key, driverVersion, ...].
-        // The reply's value region starts with the driver version, so the
-        // first int the app reads back is that version, not the status.
-        const val EB_PARAM_READBACK_VB = 1002         // 32 B: strengths + body
-        const val EB_PARAM_READBACK_LIMITED = 1004    // 64 B: + limiter/ceiling
-        const val EB_PARAM_READBACK_ADVANCED = 1006   // 140 B: + all 22 controls
-        const val EB_PARAM_READBACK_COMMON_EQ = 1008  // 144 B
-        const val EB_PARAM_READBACK_COMMON_BASS = 1010 // 144 B
-
-        // Additional stacked stages (independent of the virtual bass profile).
-        const val EB_PARAM_COMMON_EQ = 1007           // 3+n values
-        const val EB_PARAM_COMMON_BASS = 1009         // 23 values
-
-        const val EB_PARAM_ADVANCED_FX = 1100         // 1 + 3*101 values
-        const val EB_PARAM_ADVANCED_FX_READBACK = 1101
-        const val EB_PARAM_LEVELER = 1200             // 3*9 values
-        const val EB_PARAM_LEVELER_READBACK = 1201
-
-        // Driver version reported by every readback; the module this tree
-        // ships understood at least 21 at the time it was imported.
-        const val EB_DRIVER_MIN_VERSION = 21
-
         fun parseGeqBands(raw: String?): FloatArray {
             val out = FloatArray(GEQ_BAND_COUNT)
             if (raw.isNullOrBlank()) return out

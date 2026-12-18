@@ -352,15 +352,4 @@ internal object RouteProfiles {
         }
         return activeName(resolver).ifEmpty { context.getString(R.string.eq_route_external) }
     }
-
-    /** One-line explanation of the current routing state, for the settings UI. */
-    fun hint(context: Context): String {
-        val resolver = context.contentResolver
-        return when {
-            !isKnown(resolver) -> context.getString(R.string.eq_route_unknown_hint)
-            !processingAllowed(resolver) -> context.getString(R.string.eq_route_paused_hint)
-            else -> context.getString(R.string.eq_route_active_hint) +
-                if (isWeak(resolver)) "\n" + context.getString(R.string.eq_route_weak_hint) else ""
-        }
-    }
 }

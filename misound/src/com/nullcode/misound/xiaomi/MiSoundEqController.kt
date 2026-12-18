@@ -50,8 +50,6 @@ import org.json.JSONObject
  *    outputs (ported from EarpieceEQ v0.21);
  *  - watches display rotation and re-maps earpiece/bottom speaker to
  *    physical L/R on the fly (built-in speakers only);
- *  - drives the EarpieceEQ companion AIDL effect directly with the active
- *    profile's virtual bass / ceiling / common EQ values;
  *  - observes the misound_eq_* Settings.System keys so changes made from the
  *    XiaomiParts sub-page (or adb) apply live.
  */
@@ -66,8 +64,6 @@ internal class MiSoundEqController private constructor(private val context: Cont
     private var lastPhys = -1
     private var lastProfile: String? = null
 
-    private val bassEffect = EarpieceBassEffect()
-
     init {
         MiSoundEqEngine.init(context)
     }
@@ -81,7 +77,6 @@ internal class MiSoundEqController private constructor(private val context: Cont
     fun release() {
         unregisterCallbacks()
         MiSoundEqEngine.release()
-        bassEffect.release()
     }
 
     /** Re-reads settings and pushes them to the engine for the active profile. */
@@ -94,51 +89,7 @@ internal class MiSoundEqController private constructor(private val context: Cont
                 "ear=${s.applyEarpiece} bottom=${s.applyBottom} " +
                 "suspended=${MiSoundEqEngine.suspended}",
         )
-        // Order matters: AudioFlinger inserts a new EFFECT_FLAG_INSERT_LAST
-        // effect *before* an existing one, so whichever is created last
-        // processes first. Creating the bass stage before DynamicsProcessing
-        // makes the chain EQ -> bass -> ceiling, so the EQ shapes the signal
-        // instead of boosting it after the ceiling has already limited it.
-        applyBass(s)
-        // A freshly attached bass effect jumps ahead of the existing pre-EQ in
-        // the chain, so rebuild DynamicsProcessing afterwards to restore the
-        // EQ -> bass order.
-        if (bassEffect.consumeReopened()) {
-            MiSoundEqEngine.release()
-        }
         MiSoundEqEngine.apply(s)
-    }
-
-    /**
-     * Pushes the virtual bass / common EQ stages of the active profile to the
-     * EarpieceEQ companion effect, or releases it when nothing is configured.
-     *
-     * Must run before [MiSoundEqEngine.apply] when both effects are being
-     * created, so that the pre-EQ ends up earlier in the effect chain; see
-     * the call site for the insertion-order rule.
-     */
-    private fun applyBass(s: EqSettings) {
-        val b = BassSettings(context.contentResolver, s.profileId)
-        val active = s.enabled && !MiSoundEqEngine.suspended &&
-            (b.anyBass() || b.commonEqEnabled)
-        if (!active) {
-            bassEffect.release()
-            return
-        }
-        if (!EarpieceBassEffect.available()) {
-            dlog(TAG, "earpiece bass effect not registered, skipping")
-            return
-        }
-        val earPhys = MiSoundEqEngine.physicalChannel(context, s, 0)
-        // Unconditional: with no bass configured the block is the neutral
-        // default, which is exactly how a previously active bass stage is
-        // switched off while the common EQ keeps the effect running.
-        bassEffect.apply(
-            b.buildControls(earPhys, 1 - earPhys, s.applyEarpiece, s.applyBottom),
-        )
-        // Always sent so that turning the common EQ off reaches the DSP; the
-        // driver skips the call when the values are unchanged.
-        bassEffect.applyCommonEq(b.commonEqEnabled, b.commonPreamp, b.commonGains)
     }
 
     private fun registerCallbacks() {
@@ -197,13 +148,7 @@ internal class MiSoundEqController private constructor(private val context: Cont
                 if (phys == lastPhys) return
                 lastPhys = phys
                 dlog(TAG, "rotation -> physical earpiece ch=$phys, refreshing EQ")
-                applyBass(s)
-                if (bassEffect.consumeReopened()) {
-                    MiSoundEqEngine.release()
-                    MiSoundEqEngine.apply(s)
-                } else {
-                    MiSoundEqEngine.refresh(s)
-                }
+                MiSoundEqEngine.refresh(s)
             }
         }
         context.getSystemService(DisplayManager::class.java)?.registerDisplayListener(listener, handler)
@@ -254,7 +199,6 @@ internal class MiSoundEqController private constructor(private val context: Cont
         MiSoundEqEngine.setSuspended(suspend)
         dlog(TAG, "output profile -> ${RouteProfiles.label(context)} suspend=$suspend")
         MiSoundEqEngine.release()
-        bassEffect.release()
         applyEq()
     }
 
@@ -369,7 +313,6 @@ internal class MiSoundEqController private constructor(private val context: Cont
         // observer anyway.
         private val OBSERVED_KEYS = arrayOf(
             SETTING_KEY_EQ_ENABLED,
-            *BassSettings.globalKeys().toTypedArray(),
             SETTING_KEY_EQ_APPLY_EAR,
             SETTING_KEY_EQ_APPLY_BOTTOM,
             SETTING_KEY_EQ_AUTO_ROTATE,
