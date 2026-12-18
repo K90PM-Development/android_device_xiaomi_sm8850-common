@@ -62,6 +62,7 @@ allow hal_camera_server hal_camera_aon_service:service_manager { add find };
 allow hal_camera_server hal_dynamic_camera_service:service_manager { add find };
 allow hal_camera_server hal_quickcamera_service:service_manager { add find };
 allow hal_camera_server vendor_sysfs_xm_power:dir r_dir_perms;
+allow hal_camera_server vendor_sysfs_xm_power:lnk_file r_file_perms;
 allow hal_camera_server vendor_sysfs_xm_power:file rw_file_perms;
 allow hal_camera_default vendor_sysfs_camera_xiaomi:file rw_file_perms;
 allow hal_camera_default vendor_persist_sensors_file:dir search;
