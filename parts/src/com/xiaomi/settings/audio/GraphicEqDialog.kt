@@ -9,12 +9,13 @@ import android.app.Dialog
 import android.content.Context
 import android.content.DialogInterface
 import android.os.Bundle
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.ViewGroup
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
-import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.DialogFragment
 import com.xiaomi.settings.R
 import java.util.Locale
@@ -64,7 +65,7 @@ object GraphicEqPresets {
 }
 
 /**
- * Live-preview 10-band native Graphic Equalizer editor dialog.
+ * Live-preview 10-band native Graphic Equalizer editor dialog with vertical sliders.
  * Drives Dolby's 20-band HW GEQ (Bose Classic) or MiSound's 10-band EQ (Bose Balanced).
  */
 class GraphicEqDialog : DialogFragment() {
@@ -110,59 +111,140 @@ class GraphicEqDialog : DialogFragment() {
         val gainsOut = originalGains.copyOf()
         val context = requireContext()
         val pad = dp(16)
+        val sliderHeight = dp(180)
+        val colMinWidth = dp(40)
 
-        val container = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad, pad, 0)
+        val rootRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(pad, pad, pad, dp(8))
         }
 
-        val labels = ArrayList<TextView>(GraphicEqPresets.BAND_COUNT)
-        val bars = ArrayList<SeekBar>(GraphicEqPresets.BAND_COUNT)
+        // Left dB scale aligned with the vertical slider track.
+        val scaleCol = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.END
+            setPadding(0, dp(22), dp(6), dp(22))
+        }
+        val scaleLabels = arrayOf("+12", "0", "-12")
+        for (i in scaleLabels.indices) {
+            val tv = TextView(context).apply {
+                text = scaleLabels[i]
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+                alpha = 0.65f
+                gravity = when (i) {
+                    0 -> Gravity.TOP or Gravity.END
+                    1 -> Gravity.CENTER_VERTICAL or Gravity.END
+                    else -> Gravity.BOTTOM or Gravity.END
+                }
+            }
+            scaleCol.addView(
+                tv,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    0,
+                    1f,
+                ),
+            )
+        }
+        rootRow.addView(
+            scaleCol,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                sliderHeight + dp(44),
+            ),
+        )
+
+        val bank = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val gainLabels = ArrayList<TextView>(GraphicEqPresets.BAND_COUNT)
+        val sliders = ArrayList<VerticalEqSliderView>(GraphicEqPresets.BAND_COUNT)
 
         for (i in 0 until GraphicEqPresets.BAND_COUNT) {
-            val freqTitle = freqLabel(GraphicEqPresets.FREQS_HZ[i])
-            val label = TextView(context).apply {
-                text = formatRow(freqTitle, gainsOut[i])
-                setPadding(0, dp(8), 0, dp(2))
+            val gainLabel = TextView(context).apply {
+                text = formatDb(gainsOut[i])
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+                gravity = Gravity.CENTER
+                isSingleLine = true
             }
-            val bar = SeekBar(context).apply {
-                max = ((GraphicEqPresets.MAX_DB - GraphicEqPresets.MIN_DB) * 2f).roundToInt()
-                progress = ((gainsOut[i] - GraphicEqPresets.MIN_DB) * 2f).roundToInt()
-                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                    override fun onProgressChanged(sb: SeekBar, value: Int, fromUser: Boolean) {
-                        if (!fromUser) return
-                        val db = value / 2f + GraphicEqPresets.MIN_DB
+            val slider = VerticalEqSliderView(context).apply {
+                minDb = GraphicEqPresets.MIN_DB
+                maxDb = GraphicEqPresets.MAX_DB
+                stepDb = 0.5f
+                valueDb = gainsOut[i]
+                onValueChanged = { db, fromUser ->
+                    if (fromUser) {
                         gainsOut[i] = db
-                        label.text = formatRow(freqTitle, db)
+                        gainLabel.text = formatDb(db)
                         listener?.onGraphicEqLiveUpdate(gainsOut.copyOf())
                     }
-
-                    override fun onStartTrackingTouch(sb: SeekBar) {}
-                    override fun onStopTrackingTouch(sb: SeekBar) {}
-                })
+                }
             }
-            labels.add(label)
-            bars.add(bar)
-            container.addView(
-                LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    addView(label)
-                    addView(
-                        bar,
-                        LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ),
-                    )
-                },
+            val freqText = TextView(context).apply {
+                text = compactFreqLabel(GraphicEqPresets.FREQS_HZ[i])
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+                alpha = 0.75f
+                gravity = Gravity.CENTER
+                isSingleLine = true
+            }
+
+            gainLabels.add(gainLabel)
+            sliders.add(slider)
+
+            val col = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                minimumWidth = colMinWidth
+                addView(
+                    gainLabel,
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        dp(20),
+                    ),
+                )
+                addView(
+                    slider,
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        sliderHeight,
+                    ),
+                )
+                addView(
+                    freqText,
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        dp(20),
+                    ),
+                )
+            }
+            bank.addView(
+                col,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
             )
         }
 
-        val scroll = NestedScrollView(context).apply { addView(container) }
+        val hScroll = HorizontalScrollView(context).apply {
+            isFillViewport = true
+            isHorizontalScrollBarEnabled = false
+            addView(
+                bank,
+                ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ),
+            )
+        }
+        rootRow.addView(
+            hScroll,
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+        )
 
         val dialog = AlertDialog.Builder(context)
             .setTitle(R.string.misound_geq_custom_title)
-            .setView(scroll)
+            .setView(rootRow)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 committed = true
                 listener?.onGraphicEqCommitted(gainsOut.copyOf())
@@ -177,11 +259,10 @@ class GraphicEqDialog : DialogFragment() {
         // Keep dialog open when Reset is tapped so user can hear flat & keep tweaking.
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener {
-                val zeroProgress = ((0f - GraphicEqPresets.MIN_DB) * 2f).roundToInt()
                 for (i in 0 until GraphicEqPresets.BAND_COUNT) {
                     gainsOut[i] = 0f
-                    bars[i].progress = zeroProgress
-                    labels[i].text = formatRow(freqLabel(GraphicEqPresets.FREQS_HZ[i]), 0f)
+                    sliders[i].valueDb = 0f
+                    gainLabels[i].text = formatDb(0f)
                 }
                 listener?.onGraphicEqLiveUpdate(gainsOut.copyOf())
             }
@@ -197,18 +278,11 @@ class GraphicEqDialog : DialogFragment() {
         }
     }
 
-    private fun formatRow(title: String, db: Float): String = getString(
-        R.string.eq_gain_seekbar_label,
-        title,
-        getString(R.string.eq_gain_value, String.format(Locale.US, "%+.1f", db)),
-    )
+    private fun formatDb(db: Float): String =
+        String.format(Locale.US, "%+.1f", db)
 
-    private fun freqLabel(hz: Int): String =
-        if (hz >= 1000) {
-            getString(R.string.eq_band_freq_khz, String.format(Locale.US, "%.0f", hz / 1000f))
-        } else {
-            getString(R.string.eq_band_freq_hz, hz)
-        }
+    private fun compactFreqLabel(hz: Int): String =
+        if (hz >= 1000) "${hz / 1000}k" else hz.toString()
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).roundToInt()
 }

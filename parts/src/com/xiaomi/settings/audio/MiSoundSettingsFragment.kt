@@ -420,14 +420,23 @@ class MiSoundSettingsFragment :
             .setTitle(R.string.eq_reset_title)
             .setMessage(R.string.eq_reset_message)
             .setPositiveButton(R.string.eq_reset_ok) { _, _ ->
-                onEqProfileEdited(spk, 0f, FloatArray(eqSettings.bandCountOf(spk)))
+                onEqProfileCommitted(spk, 0f, FloatArray(eqSettings.bandCountOf(spk)))
             }
             .setNegativeButton(R.string.eq_reset_cancel, null)
             .show()
     }
 
-    override fun onEqProfileEdited(speaker: Int, preamp: Float, gains: FloatArray) {
+    override fun onEqProfileLiveUpdate(speaker: Int, preamp: Float, gains: FloatArray) {
         eqSettings.setProfile(speaker, preamp, gains)
+    }
+
+    override fun onEqProfileCommitted(speaker: Int, preamp: Float, gains: FloatArray) {
+        eqSettings.setProfile(speaker, preamp, gains)
+        refreshOutputState()
+    }
+
+    override fun onEqProfileCancelled(speaker: Int, originalPreamp: Float, originalGains: FloatArray) {
+        eqSettings.setProfile(speaker, originalPreamp, originalGains)
         refreshOutputState()
     }
 
