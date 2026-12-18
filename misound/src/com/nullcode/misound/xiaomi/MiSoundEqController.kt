@@ -31,6 +31,7 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_GAI
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_GAINS_PREFIX
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_INITIALIZED
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_MIGRATED_V2
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_MIGRATED_V3
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PREAMP
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PREAMP_BOTTOM
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PROFILES
@@ -267,6 +268,7 @@ internal class MiSoundEqController private constructor(private val context: Cont
         val user = UserHandle.USER_CURRENT
         if (Settings.System.getIntForUser(resolver, SETTING_KEY_EQ_INITIALIZED, 0, user) == 1) {
             migrateLegacyBassCutIfNeeded(resolver, user)
+            migrateLegacyBandCountIfNeeded(resolver, user)
             dlog(TAG, "eq defaults already imported")
             return
         }
@@ -305,6 +307,7 @@ internal class MiSoundEqController private constructor(private val context: Cont
 
             Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_INITIALIZED, 1, user)
             Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_MIGRATED_V2, 1, user)
+            Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_MIGRATED_V3, 1, user)
             dlog(TAG, "earpiece EQ defaults imported from bundled backup")
         } catch (t: Throwable) {
             // Never block boot on a bad resource; the initialized flag is not
@@ -330,6 +333,23 @@ internal class MiSoundEqController private constructor(private val context: Cont
             Log.i(TAG, "Cleared legacy -50 dB bottom-speaker bass cut for 2.1 subwoofer")
         }
         Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_MIGRATED_V2, 1, user)
+    }
+
+    private fun migrateLegacyBandCountIfNeeded(resolver: android.content.ContentResolver, user: Int) {
+        if (Settings.System.getIntForUser(resolver, SETTING_KEY_EQ_MIGRATED_V3, 0, user) == 1) {
+            return
+        }
+        val eq = EqSettings(resolver)
+        val targetFreqs = EqBands.freqs(EqBands.DEFAULT_COUNT)
+        for (spk in 0..2) {
+            val oldCount = eq.bandCountOf(spk)
+            if (oldCount != EqBands.DEFAULT_COUNT) {
+                val resampled = EqBands.interpolateToFreqs(eq.gainsOf(spk), targetFreqs)
+                eq.setProfile(spk, eq.preampOf(spk), resampled)
+                Log.i(TAG, "Normalized speaker $spk EQ from $oldCount to ${EqBands.DEFAULT_COUNT} bands")
+            }
+        }
+        Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_MIGRATED_V3, 1, user)
     }
 
     private fun parseGains(raw: String, n: Int): FloatArray {

@@ -154,6 +154,7 @@ class MiSoundConstants {
         // are never overwritten on later boots.
         const val SETTING_KEY_EQ_INITIALIZED = "misound_eq_initialized"
         const val SETTING_KEY_EQ_MIGRATED_V2 = "misound_eq_migrated_v2"
+        const val SETTING_KEY_EQ_MIGRATED_V3 = "misound_eq_migrated_v3"
 
         // ---- Per-output-device profiles (ported from EarpieceEQ v0.21) ----
         //

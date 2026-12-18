@@ -469,7 +469,7 @@ class MiSoundSettingsFragment :
             .setTitle(R.string.eq_reset_title)
             .setMessage(R.string.eq_reset_message)
             .setPositiveButton(R.string.eq_reset_ok) { _, _ ->
-                onEqProfileCommitted(spk, 0f, FloatArray(eqSettings.bandCountOf(spk)))
+                onEqProfileCommitted(spk, 0f, FloatArray(EqBands.DEFAULT_COUNT))
             }
             .setNegativeButton(R.string.eq_reset_cancel, null)
             .show()
