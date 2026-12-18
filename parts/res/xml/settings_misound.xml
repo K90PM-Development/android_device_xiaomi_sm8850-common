@@ -129,27 +129,11 @@
         android:key="cat_misound_tuning"
         android:title="@string/misound_cat_misound">
 
-        <ListPreference
-            android:key="misound_scenario"
-            android:persistent="false"
-            android:title="@string/misound_scenario_title"
-            android:summary="%s"
-            android:entries="@array/misound_scenario_entries"
-            android:entryValues="@array/misound_scenario_values"
-            android:defaultValue="0" />
-
         <SwitchPreferenceCompat
             android:key="misound_3d_surround"
             android:persistent="false"
             android:title="@string/misound_3d_surround_title"
             android:summary="@string/misound_3d_surround_summary"
-            android:defaultValue="false" />
-
-        <SwitchPreferenceCompat
-            android:key="misound_hifi"
-            android:persistent="false"
-            android:title="@string/misound_hifi_title"
-            android:summary="@string/misound_hifi_summary"
             android:defaultValue="false" />
 
     </PreferenceCategory>

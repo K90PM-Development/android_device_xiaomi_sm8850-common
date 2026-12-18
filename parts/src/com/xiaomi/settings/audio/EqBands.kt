@@ -19,8 +19,8 @@ internal object EqBands {
     const val DEFAULT_COUNT = 10
 
     /** Gain range per band (dB). */
-    const val MIN_DB = -50f
-    const val MAX_DB = 50f
+    const val MIN_DB = -12f
+    const val MAX_DB = 12f
 
     /** Preamp range (dB). */
     const val PRE_MIN_DB = -12f

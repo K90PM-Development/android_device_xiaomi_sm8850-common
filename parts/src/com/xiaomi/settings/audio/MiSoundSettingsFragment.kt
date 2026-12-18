@@ -63,9 +63,7 @@ class MiSoundSettingsFragment :
         private const val DOLBY_VIRTUALIZER_KEY = "misound_dolby_surround_virtualizer"
 
         // MiSound (Bose Balanced)
-        private const val MISOUND_SCENARIO_KEY = "misound_scenario"
         private const val MISOUND_3D_SURROUND_KEY = "misound_3d_surround"
-        private const val MISOUND_HIFI_KEY = "misound_hifi"
 
         // Per-speaker EarpieceEQ keys
         private const val EQ_ENABLED_KEY = "misound_eq_enabled"
@@ -120,9 +118,7 @@ class MiSoundSettingsFragment :
         bindSwitch(DOLBY_VIRTUALIZER_KEY, 0)
 
         // MiSound (Bose Balanced)
-        bindList(MISOUND_SCENARIO_KEY, 0)
         bindSwitch(MISOUND_3D_SURROUND_KEY, 0)
-        bindSwitch(MISOUND_HIFI_KEY, 0)
 
         // Per-speaker EarpieceEQ
         bindEqToggle(EQ_ENABLED_KEY)
@@ -350,8 +346,8 @@ class MiSoundSettingsFragment :
         }
     }
 
-    private fun showGraphicEqEditor() {
-        preEditPreset = getSystemInt(GEQ_PRESET_KEY, 0)
+    private fun showGraphicEqEditor(previousPreset: Int = getSystemInt(GEQ_PRESET_KEY, 0)) {
+        preEditPreset = previousPreset
         val dialog = GraphicEqDialog.newInstance(currentGeqBands())
         dialog.setTargetFragment(this, 0)
         dialog.show(parentFragmentManager, "graphic_eq_edit")
@@ -378,6 +374,10 @@ class MiSoundSettingsFragment :
     override fun onGraphicEqCancelled(original: FloatArray) {
         writeGeqBands(original)
         putSystemInt(GEQ_PRESET_KEY, preEditPreset)
+        findPreference<ListPreference>(GEQ_PRESET_KEY)?.apply {
+            value = preEditPreset.toString()
+            summary = entry
+        }
         findPreference<Preference>(GEQ_CUSTOM_KEY)?.summary = geqSummary()
     }
 
@@ -446,13 +446,14 @@ class MiSoundSettingsFragment :
                 updateListSummary(preference, newValue)
                 refreshEngineVisibility(engineOverride = engine)
             }
-            MODE_SETTING_KEY, DOLBY_IEQ_KEY, MISOUND_SCENARIO_KEY -> {
+            MODE_SETTING_KEY, DOLBY_IEQ_KEY -> {
                 val intVal = (newValue as String).toInt()
                 Log.d(TAG, "${preference.key} -> $intVal")
                 putSystemInt(preference.key, intVal)
                 updateListSummary(preference, newValue)
             }
             GEQ_PRESET_KEY -> {
+                val previousPreset = getSystemInt(GEQ_PRESET_KEY, 0)
                 val preset = (newValue as String).toInt()
                 Log.d(TAG, "$GEQ_PRESET_KEY -> $preset")
                 putSystemInt(GEQ_PRESET_KEY, preset)
@@ -461,7 +462,7 @@ class MiSoundSettingsFragment :
                     writeGeqBands(GraphicEqPresets.PRESETS[preset])
                     findPreference<Preference>(GEQ_CUSTOM_KEY)?.summary = geqSummary()
                 } else if (preset == GraphicEqPresets.PRESET_CUSTOM) {
-                    showGraphicEqEditor()
+                    showGraphicEqEditor(previousPreset)
                 }
             }
             GEQ_ENABLED_KEY,
@@ -469,8 +470,7 @@ class MiSoundSettingsFragment :
             DOLBY_LEVELER_ENABLE_KEY,
             DOLBY_VIRTUAL_BASS_KEY,
             DOLBY_VIRTUALIZER_KEY,
-            MISOUND_3D_SURROUND_KEY,
-            MISOUND_HIFI_KEY -> {
+            MISOUND_3D_SURROUND_KEY -> {
                 val isChecked = newValue as Boolean
                 Log.d(TAG, "${preference.key} -> $isChecked")
                 putSystemInt(preference.key, if (isChecked) 1 else 0)

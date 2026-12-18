@@ -67,14 +67,6 @@
 
     <!-- MiSound (Bose Balanced) tuning -->
     <string name="misound_cat_misound">Настройка MiSound</string>
-    <string name="misound_scenario_title">Сценарий</string>
-    <string name="misound_scenario_default">По умолчанию</string>
-    <string name="misound_scenario_music">Музыка</string>
-    <string name="misound_scenario_movie">Кино</string>
-    <string name="misound_scenario_vocal">Вокал</string>
-    <string name="misound_scenario_auto">Авто</string>
-    <string name="misound_hifi_title">Hi-Fi звук</string>
-    <string name="misound_hifi_summary">Включить обработку MiSound Hi-Fi</string>
     <!-- Earpiece EQ (DynamicsProcessing pre-EQ on the speaker channels) -->
     <string name="eq_category_title">Эквалайзер разговорного динамика</string>
     <string name="eq_enabled_title">Включить эквалайзер разговорного динамика</string>

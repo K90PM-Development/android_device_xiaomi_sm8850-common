@@ -78,7 +78,7 @@ internal class EqSettings(
     }
 
     var enabled: Boolean
-        get() = if (isGlobal) getBool(KEY_ENABLED, true) else prefBool(KEY_ENABLED, false)
+        get() = if (isGlobal) getBool(KEY_ENABLED, false) else prefBool(KEY_ENABLED, false)
         set(v) = putBool(KEY_ENABLED, v)
 
     var applyEarpiece: Boolean
@@ -93,11 +93,11 @@ internal class EqSettings(
 
     fun autoSuspend(): Boolean = getBool(KEY_AUTO_SUSPEND, true)
 
-    fun preampOf(spk: Int): Float = if (isGlobal) {
+    fun preampOf(spk: Int): Float = (if (isGlobal) {
         getFloat(if (spk == 0) KEY_PREAMP else KEY_PREAMP_BOTTOM, 0f)
     } else {
         prefFloat(if (spk == 0) KEY_PREAMP else KEY_PREAMP_BOTTOM, 0f)
-    }
+    }).takeIf { it.isFinite() }?.coerceIn(EqBands.PRE_MIN_DB, EqBands.PRE_MAX_DB) ?: 0f
 
     fun bandCountOf(spk: Int): Int = (if (isGlobal) {
         getInt(
@@ -124,7 +124,13 @@ internal class EqSettings(
             prefString(key)
         }
         val parsed = raw?.split(",")?.mapNotNull { it.toFloatOrNull() }
-        return if (parsed != null && parsed.size == n) parsed.toFloatArray() else FloatArray(n)
+        return if (parsed != null && parsed.size == n) {
+            FloatArray(n) {
+                parsed[it].takeIf { g -> g.isFinite() }?.coerceIn(EqBands.MIN_DB, EqBands.MAX_DB) ?: 0f
+            }
+        } else {
+            FloatArray(n)
+        }
     }
 
     fun setProfile(spk: Int, preamp: Float, gains: FloatArray) {
