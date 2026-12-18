@@ -7,7 +7,8 @@ package com.xiaomi.settings.touch
 
 import android.os.Bundle
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
-import com.android.settingslib.collapsingtoolbar.R
+import com.android.settingslib.collapsingtoolbar.R as SettingsLibR
+import com.xiaomi.settings.R
 
 class TouchSettingsActivity : CollapsingToolbarBaseActivity() {
 
@@ -17,10 +18,11 @@ class TouchSettingsActivity : CollapsingToolbarBaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setTitle(R.string.touch_title)
         if (savedInstanceState == null) {
             supportFragmentManager
                 .beginTransaction()
-                .replace(R.id.content_frame, TouchSettingsFragment(), TAG)
+                .replace(SettingsLibR.id.content_frame, TouchSettingsFragment(), TAG)
                 .commit()
         }
     }

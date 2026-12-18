@@ -7,7 +7,8 @@ package com.xiaomi.settings.audio
 
 import android.os.Bundle
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
-import com.android.settingslib.collapsingtoolbar.R
+import com.android.settingslib.collapsingtoolbar.R as SettingsLibR
+import com.xiaomi.settings.R
 
 class MiSoundSettingsActivity : CollapsingToolbarBaseActivity() {
 
@@ -17,10 +18,11 @@ class MiSoundSettingsActivity : CollapsingToolbarBaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setTitle(R.string.misound_title)
         if (savedInstanceState == null) {
             supportFragmentManager
                 .beginTransaction()
-                .replace(R.id.content_frame, MiSoundSettingsFragment(), TAG)
+                .replace(SettingsLibR.id.content_frame, MiSoundSettingsFragment(), TAG)
                 .commit()
         }
     }
