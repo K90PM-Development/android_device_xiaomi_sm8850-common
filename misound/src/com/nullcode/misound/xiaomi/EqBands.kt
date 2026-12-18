@@ -38,8 +38,8 @@ internal object EqBands {
     const val DEFAULT_COUNT = 10
 
     /** Gain range per band (dB). */
-    const val MIN_DB = -50f
-    const val MAX_DB = 50f
+    const val MIN_DB = -12f
+    const val MAX_DB = 12f
 
     /** Preamp range (dB). */
     const val PRE_MIN_DB = -12f
@@ -319,6 +319,7 @@ internal class EqSettings(
 
     fun preampOf(spk: Int): Float =
         getFloat(if (spk == 0) SETTING_KEY_EQ_PREAMP else SETTING_KEY_EQ_PREAMP_BOTTOM, 0f)
+            .takeIf { it.isFinite() }?.coerceIn(EqBands.PRE_MIN_DB, EqBands.PRE_MAX_DB) ?: 0f
 
     fun bandCountOf(spk: Int): Int =
         getInt(
@@ -334,7 +335,13 @@ internal class EqSettings(
         val n = bandCountOf(spk)
         val key = if (spk == 0) "$SETTING_KEY_EQ_GAINS_PREFIX$n" else "$SETTING_KEY_EQ_GAINS_BOTTOM_PREFIX$n"
         val parsed = getString(key)?.split(",")?.mapNotNull { it.toFloatOrNull() }
-        return if (parsed != null && parsed.size == n) parsed.toFloatArray() else FloatArray(n)
+        return if (parsed != null && parsed.size == n) {
+            FloatArray(n) {
+                parsed[it].takeIf { g -> g.isFinite() }?.coerceIn(EqBands.MIN_DB, EqBands.MAX_DB) ?: 0f
+            }
+        } else {
+            FloatArray(n)
+        }
     }
 
     fun setProfile(spk: Int, preamp: Float, gains: FloatArray) {
