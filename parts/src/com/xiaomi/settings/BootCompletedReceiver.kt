@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
+import com.xiaomi.settings.battery.ChargingThermalUtils
 import com.xiaomi.settings.esim.EsimSettingsActivity
 import com.xiaomi.settings.esim.EsimSlotController
 import com.xiaomi.settings.touch.TouchReportRateService
@@ -52,6 +53,8 @@ class BootCompletedReceiver : BroadcastReceiver() {
     private fun onLockedBootCompleted(context: Context) {
         // Touch
         TouchReportRateService.startService(context)
+        // Charging thermal cutoff
+        ChargingThermalUtils.restore(context)
     }
 
     companion object {

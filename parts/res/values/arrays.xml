@@ -67,4 +67,23 @@
         <item>2</item>
         <item>3</item>
     </string-array>
+
+    <!-- Charging cutoff temperature entries -->
+    <string-array name="charging_temp_cutoff_entries" translatable="false">
+        <item>@string/charging_temp_cutoff_default</item>
+        <item>@string/charging_temp_cutoff_38</item>
+        <item>@string/charging_temp_cutoff_40</item>
+        <item>@string/charging_temp_cutoff_42</item>
+        <item>@string/charging_temp_cutoff_44</item>
+        <item>@string/charging_temp_cutoff_45</item>
+    </string-array>
+
+    <string-array name="charging_temp_cutoff_values" translatable="false">
+        <item>0</item>
+        <item>38</item>
+        <item>40</item>
+        <item>42</item>
+        <item>44</item>
+        <item>45</item>
+    </string-array>
 </resources>

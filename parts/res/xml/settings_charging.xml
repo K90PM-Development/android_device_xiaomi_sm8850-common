@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/charging_temp_cutoff_title">
+
+    <ListPreference
+        android:key="charging_temp_cutoff"
+        android:persistent="false"
+        android:title="@string/charging_temp_cutoff_title"
+        android:summary="%s"
+        android:entries="@array/charging_temp_cutoff_entries"
+        android:entryValues="@array/charging_temp_cutoff_values"
+        android:defaultValue="0" />
+
+    <com.android.settingslib.widget.FooterPreference
+        android:title="@string/charging_temp_cutoff_footer"
+        android:selectable="false" />
+
+</PreferenceScreen>
