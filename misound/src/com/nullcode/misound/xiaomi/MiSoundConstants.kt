@@ -28,8 +28,6 @@ class MiSoundConstants {
         // VA 0x5d8b4. Ids 3-8, 10, 12, 16-19, 21-22 are explicitly rejected
         // by the library ("unsupport parameters!") and are not listed here.
         const val MISOUND_PARAM_EQ_LEVEL = 2               // 10-band EQ (param {2, band})
-        const val MISOUND_PARAM_HIFI_MODE = 8              // Hi-Fi toggle (0/1)
-        const val MISOUND_PARAM_SCENARIO = 15              // scenario (0..4)
         const val MISOUND_PARAM_3DSURROUND = 20              // 3D surround
         const val MISOUND_PARAM_EFFECT_ENABLE = 25           // master on/off
         const val MISOUND_PARAM_VOLUME = 30                  // speaker volume index (0..150)
@@ -116,12 +114,6 @@ class MiSoundConstants {
         const val DEFAULT_DOLBY_VIRTUAL_BASS = 1
         const val SETTING_KEY_DOLBY_SURROUND_VIRTUALIZER = "misound_dolby_surround_virtualizer"
         const val DEFAULT_DOLBY_SURROUND_VIRTUALIZER = 0
-
-        // ---- MiSound (Bose Balanced) tuning ----
-        const val SETTING_KEY_MISOUND_SCENARIO = "misound_scenario"
-        const val DEFAULT_MISOUND_SCENARIO = 0
-        const val SETTING_KEY_MISOUND_HIFI = "misound_hifi"
-        const val DEFAULT_MISOUND_HIFI = 0
 
         // ---- Earpiece EQ (DynamicsProcessing pre-EQ, ported from the
         // EarpieceEQ app in device/xiaomi/earpiece-eq-v0.12-source). ----

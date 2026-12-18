@@ -12,8 +12,6 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.GEQ_BAND_COUNT
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.GEQ_MAX_DB
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.GEQ_MIN_DB
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.MISOUND_PARAM_EQ_LEVEL
-import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.MISOUND_PARAM_HIFI_MODE
-import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.MISOUND_PARAM_SCENARIO
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.MISOUND_PARAM_SUPER_EFFECT_PROFILE
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.dlog
 import java.util.Locale
@@ -47,16 +45,6 @@ class MiSoundAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         for (band in 0 until GEQ_BAND_COUNT) {
             setEqBandLevel(band, if (band < levelsDb.size) levelsDb[band] else 0f)
         }
-    }
-
-    fun setScenario(scenario: Int) {
-        dlog(TAG, "setScenario($scenario)")
-        setIntParam(MISOUND_PARAM_SCENARIO, scenario.coerceIn(0, 4))
-    }
-
-    fun setHifiMode(enabled: Boolean) {
-        dlog(TAG, "setHifiMode($enabled)")
-        setBooleanParam(MISOUND_PARAM_HIFI_MODE, enabled)
     }
 
     fun setVolume(volume: Int) {

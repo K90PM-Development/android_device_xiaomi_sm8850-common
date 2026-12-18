@@ -38,8 +38,6 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_DOLBY_VOLU
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_ENABLED
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_ENGINE
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_GEQ_ENABLED
-import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_MISOUND_HIFI
-import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_MISOUND_SCENARIO
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_MODE
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.EFFECT_PRIORITY
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.ENGINE_BOSE_BALANCED
@@ -63,8 +61,6 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_DOLBY_
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_GEQ_BANDS
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_GEQ_ENABLED
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_GEQ_PRESET
-import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_MISOUND_HIFI
-import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_MISOUND_SCENARIO
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SPEAKER_VOLUME_MAX
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.TUNING_VOL_MEDIUM_MAX
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.TUNING_VOL_SMALL_MAX
@@ -90,8 +86,6 @@ internal class MiSoundController private constructor(
         val engine: Int,
         val mode: Int,
         val surround3d: Int,
-        val miSoundScenario: Int,
-        val miSoundHifi: Boolean,
         val geqEnabled: Boolean,
         val geqBands: List<Float>,
         val dolbyIeq: Int,
@@ -148,8 +142,6 @@ internal class MiSoundController private constructor(
 
     private var lastMiSoundMode: Int? = null
     private var lastMiSoundSurround: Int? = null
-    private var lastMiSoundScenario: Int? = null
-    private var lastMiSoundHifi: Boolean? = null
     private var lastMiSoundVolume: Int? = null
     private var lastMiSoundGeq: GeqState? = null
 
@@ -247,8 +239,6 @@ internal class MiSoundController private constructor(
                 ENGINE_SETTING_KEY,
                 MODE_SETTING_KEY,
                 SETTING_KEY_3D_SURROUND,
-                SETTING_KEY_MISOUND_SCENARIO,
-                SETTING_KEY_MISOUND_HIFI,
                 SETTING_KEY_GEQ_ENABLED,
                 SETTING_KEY_GEQ_PRESET,
                 SETTING_KEY_GEQ_BANDS,
@@ -640,16 +630,6 @@ internal class MiSoundController private constructor(
             lastMiSoundSurround = config.surround3d
         }
 
-        if (justEnabled || lastMiSoundScenario != config.miSoundScenario) {
-            applyOpt("miSoundScenario") { miSound.setScenario(config.miSoundScenario) }
-            lastMiSoundScenario = config.miSoundScenario
-        }
-
-        if (justEnabled || lastMiSoundHifi != config.miSoundHifi) {
-            applyOpt("miSoundHifi") { miSound.setHifiMode(config.miSoundHifi) }
-            lastMiSoundHifi = config.miSoundHifi
-        }
-
         val desiredGeq = GeqState(
             enabled = config.geqEnabled,
             bands = if (config.geqEnabled) config.geqBands else List(MiSoundConstants.GEQ_BAND_COUNT) { 0f },
@@ -664,7 +644,7 @@ internal class MiSoundController private constructor(
 
     private fun volumeTuningDevice(volume: Int): String = when {
         volume <= TUNING_VOL_SMALL_MAX -> "small_mode_speaker"
-        volume <= TUNING_VOL_MEDIUM_MAX -> "medium_mode_speaker"
+        volume <= TUNING_VOL_MEDIUM_MAX -> "default_internal_speaker"
         else -> "large_mode_speaker"
     }
 
@@ -735,8 +715,6 @@ internal class MiSoundController private constructor(
     private fun invalidateMiSoundCaches() {
         lastMiSoundMode = null
         lastMiSoundSurround = null
-        lastMiSoundScenario = null
-        lastMiSoundHifi = null
         lastMiSoundVolume = null
         lastMiSoundGeq = null
     }
@@ -753,9 +731,6 @@ internal class MiSoundController private constructor(
             mode = readInt(MODE_SETTING_KEY, DEFAULT_MODE)
                 .takeIf { it in 0..2 } ?: DEFAULT_MODE,
             surround3d = readToggle(SETTING_KEY_3D_SURROUND, DEFAULT_3D_SURROUND),
-            miSoundScenario = readInt(SETTING_KEY_MISOUND_SCENARIO, DEFAULT_MISOUND_SCENARIO)
-                .coerceIn(0, 4),
-            miSoundHifi = readToggle(SETTING_KEY_MISOUND_HIFI, DEFAULT_MISOUND_HIFI) == 1,
             geqEnabled = readToggle(SETTING_KEY_GEQ_ENABLED, DEFAULT_GEQ_ENABLED) == 1,
             geqBands = parseGeqBands(rawBands).toList(),
             dolbyIeq = readInt(SETTING_KEY_DOLBY_IEQ, DEFAULT_DOLBY_IEQ).coerceIn(0, 3),
