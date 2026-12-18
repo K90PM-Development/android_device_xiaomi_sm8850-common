@@ -71,16 +71,20 @@
     <string name="eq_category_title">Earpiece EQ</string>
     <string name="eq_enabled_title">Enable earpiece EQ</string>
     <string name="eq_enabled_summary">Apply a custom per-speaker EQ to the built-in speakers</string>
-    <string name="eq_apply_ear_title">EQ on earpiece</string>
-    <string name="eq_apply_ear_summary">Apply the earpiece profile to the earpiece channel</string>
+    <string name="eq_apply_ear_title">EQ on top speaker (earpiece)</string>
+    <string name="eq_apply_ear_summary">Apply the top-speaker profile to the earpiece channel</string>
     <string name="eq_apply_bottom_title">EQ on bottom speaker</string>
     <string name="eq_apply_bottom_summary">Apply the bottom-speaker profile to the bottom speaker channel</string>
+    <string name="eq_apply_back_title">EQ on back speaker (subwoofer)</string>
+    <string name="eq_apply_back_summary">Apply the subwoofer profile to the back speaker (requires Bose Classic)</string>
+    <string name="eq_apply_back_requires_dolby">Requires Bose Classic (Dolby 2.1) audio engine</string>
     <string name="eq_auto_rotate_title">Follow screen rotation</string>
     <string name="eq_auto_rotate_summary">Swap the two profiles with L/R when the screen is upside down</string>
     <string name="eq_auto_suspend_title">Off while using headphones</string>
     <string name="eq_auto_suspend_summary">Suspend the EQ while wired/USB/Bluetooth audio is connected</string>
-    <string name="eq_edit_earpiece">Edit earpiece profile</string>
-    <string name="eq_edit_bottom">Edit bottom speaker profile</string>
+    <string name="eq_edit_earpiece">Edit top speaker bands</string>
+    <string name="eq_edit_bottom">Edit bottom speaker bands</string>
+    <string name="eq_edit_back">Edit back speaker (subwoofer) bands</string>
     <string name="eq_preamp_title">Preamp</string>
     <string name="eq_bands_message">%1$s dB preamp, %2$d active bands</string>
     <string name="eq_band_freq_hz">%1$d Hz</string>
@@ -92,8 +96,9 @@
     <string name="eq_reset_ok">Reset</string>
     <string name="eq_reset_cancel">Cancel</string>
     <string name="eq_reset_summary">Set every band of this profile back to 0 dB</string>
-    <string name="eq_reset_earpiece_title">Reset earpiece profile</string>
+    <string name="eq_reset_earpiece_title">Reset top speaker profile</string>
     <string name="eq_reset_bottom_title">Reset bottom speaker profile</string>
+    <string name="eq_reset_back_title">Reset back speaker (subwoofer) profile</string>
 
     <!-- Earpiece virtual bass (companion AIDL effect) -->
     <string name="bass_edit_earpiece">Virtual bass: earpiece</string>

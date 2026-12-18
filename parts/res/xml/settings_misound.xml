@@ -173,6 +173,13 @@
             android:summary="@string/eq_apply_bottom_summary"
             android:defaultValue="false" />
 
+        <SwitchPreferenceCompat
+            android:key="misound_eq_apply_back"
+            android:persistent="false"
+            android:title="@string/eq_apply_back_title"
+            android:summary="@string/eq_apply_back_summary"
+            android:defaultValue="false" />
+
         <Preference
             android:key="misound_eq_edit_earpiece"
             android:title="@string/eq_edit_earpiece" />
@@ -180,6 +187,10 @@
         <Preference
             android:key="misound_eq_edit_bottom"
             android:title="@string/eq_edit_bottom" />
+
+        <Preference
+            android:key="misound_eq_edit_back"
+            android:title="@string/eq_edit_back" />
 
         <SwitchPreferenceCompat
             android:key="misound_eq_auto_rotate"
@@ -203,6 +214,11 @@
         <Preference
             android:key="misound_eq_reset_bottom"
             android:title="@string/eq_reset_bottom_title"
+            android:summary="@string/eq_reset_summary" />
+
+        <Preference
+            android:key="misound_eq_reset_back"
+            android:title="@string/eq_reset_back_title"
             android:summary="@string/eq_reset_summary" />
 
     </PreferenceCategory>

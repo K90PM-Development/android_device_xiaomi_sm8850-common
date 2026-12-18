@@ -69,12 +69,15 @@ class MiSoundSettingsFragment :
         private const val EQ_ENABLED_KEY = "misound_eq_enabled"
         private const val EQ_APPLY_EAR_KEY = "misound_eq_apply_ear"
         private const val EQ_APPLY_BOTTOM_KEY = "misound_eq_apply_bottom"
+        private const val EQ_APPLY_BACK_KEY = "misound_eq_apply_back"
         private const val EQ_AUTO_ROTATE_KEY = "misound_eq_auto_rotate"
         private const val EQ_AUTO_SUSPEND_KEY = "misound_eq_auto_suspend"
         private const val EQ_EDIT_EARPIECE_KEY = "misound_eq_edit_earpiece"
         private const val EQ_EDIT_BOTTOM_KEY = "misound_eq_edit_bottom"
+        private const val EQ_EDIT_BACK_KEY = "misound_eq_edit_back"
         private const val EQ_RESET_EARPIECE_KEY = "misound_eq_reset_earpiece"
         private const val EQ_RESET_BOTTOM_KEY = "misound_eq_reset_bottom"
+        private const val EQ_RESET_BACK_KEY = "misound_eq_reset_back"
         private const val EQ_OUTPUT_KEY = "misound_eq_output"
         private const val EQ_FORGET_OUTPUT_KEY = "misound_eq_forget_output"
     }
@@ -124,6 +127,7 @@ class MiSoundSettingsFragment :
         bindEqToggle(EQ_ENABLED_KEY)
         bindEqToggle(EQ_APPLY_EAR_KEY)
         bindEqToggle(EQ_APPLY_BOTTOM_KEY)
+        bindEqToggle(EQ_APPLY_BACK_KEY)
         bindEqToggle(EQ_AUTO_ROTATE_KEY)
         bindEqToggle(EQ_AUTO_SUSPEND_KEY)
 
@@ -141,6 +145,13 @@ class MiSoundSettingsFragment :
                 true
             }
         }
+        findPreference<Preference>(EQ_EDIT_BACK_KEY)?.apply {
+            summary = eqSummary(2)
+            onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                showEqEditor(2)
+                true
+            }
+        }
         findPreference<Preference>(EQ_RESET_EARPIECE_KEY)?.apply {
             onPreferenceClickListener = Preference.OnPreferenceClickListener {
                 confirmEqReset(0)
@@ -150,6 +161,12 @@ class MiSoundSettingsFragment :
         findPreference<Preference>(EQ_RESET_BOTTOM_KEY)?.apply {
             onPreferenceClickListener = Preference.OnPreferenceClickListener {
                 confirmEqReset(1)
+                true
+            }
+        }
+        findPreference<Preference>(EQ_RESET_BACK_KEY)?.apply {
+            onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                confirmEqReset(2)
                 true
             }
         }
@@ -203,6 +220,34 @@ class MiSoundSettingsFragment :
             isEnabled = masterEnabled
         }
         findPreference<Preference>(GEQ_CUSTOM_KEY)?.summary = geqSummary()
+        refreshBackSpeakerState(masterEnabled, engine)
+    }
+
+    private fun refreshBackSpeakerState(
+        masterEnabled: Boolean = getSystemInt(SETTING_KEY, DEFAULT_ENABLED) == 1,
+        engine: Int = getSystemInt(ENGINE_SETTING_KEY, DEFAULT_ENGINE),
+    ) {
+        val resolver = requireContext().contentResolver
+        val known = RouteProfilesUi.isKnown(resolver)
+        val external = RouteProfilesUi.isExternal(resolver)
+        val eqEnabled = eqSettings.enabled
+        val backVisible = eqEnabled && !external
+        val dolbyActive = masterEnabled && engine == 0
+        val backEnabled = known && eqEnabled && dolbyActive
+
+        findPreference<SwitchPreferenceCompat>(EQ_APPLY_BACK_KEY)?.apply {
+            isVisible = backVisible
+            isEnabled = backEnabled
+            setSummary(if (dolbyActive) R.string.eq_apply_back_summary else R.string.eq_apply_back_requires_dolby)
+        }
+        findPreference<Preference>(EQ_EDIT_BACK_KEY)?.apply {
+            isVisible = backVisible
+            isEnabled = backEnabled
+        }
+        findPreference<Preference>(EQ_RESET_BACK_KEY)?.apply {
+            isVisible = backVisible
+            isEnabled = backEnabled
+        }
     }
 
     private fun refreshOutputState() {
@@ -232,6 +277,7 @@ class MiSoundSettingsFragment :
         bindEqToggle(EQ_ENABLED_KEY)
         bindEqToggle(EQ_APPLY_EAR_KEY)
         bindEqToggle(EQ_APPLY_BOTTOM_KEY)
+        bindEqToggle(EQ_APPLY_BACK_KEY)
         bindEqToggle(EQ_AUTO_ROTATE_KEY)
         bindEqToggle(EQ_AUTO_SUSPEND_KEY)
 
@@ -258,6 +304,8 @@ class MiSoundSettingsFragment :
 
         findPreference<Preference>(EQ_EDIT_EARPIECE_KEY)?.summary = eqSummary(0)
         findPreference<Preference>(EQ_EDIT_BOTTOM_KEY)?.summary = eqSummary(1)
+        findPreference<Preference>(EQ_EDIT_BACK_KEY)?.summary = eqSummary(2)
+        refreshBackSpeakerState()
     }
 
     private fun getSystemInt(key: String, default: Int): Int =
@@ -308,6 +356,7 @@ class MiSoundSettingsFragment :
             EQ_ENABLED_KEY -> s.enabled
             EQ_APPLY_EAR_KEY -> s.applyEarpiece
             EQ_APPLY_BOTTOM_KEY -> s.applyBottom
+            EQ_APPLY_BACK_KEY -> s.applyBack
             EQ_AUTO_ROTATE_KEY -> s.autoRotate()
             EQ_AUTO_SUSPEND_KEY -> s.autoSuspend()
             else -> return
@@ -502,6 +551,10 @@ class MiSoundSettingsFragment :
             EQ_APPLY_BOTTOM_KEY -> {
                 val s = eqSettings
                 s.applyBottom = newValue as Boolean
+            }
+            EQ_APPLY_BACK_KEY -> {
+                val s = eqSettings
+                s.applyBack = newValue as Boolean
             }
             EQ_AUTO_ROTATE_KEY, EQ_AUTO_SUSPEND_KEY -> {
                 putSystemInt(preference.key, if (newValue as Boolean) 1 else 0)

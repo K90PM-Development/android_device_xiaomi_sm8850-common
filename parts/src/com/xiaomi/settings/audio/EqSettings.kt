@@ -89,26 +89,44 @@ internal class EqSettings(
         get() = if (isGlobal) getBool(KEY_APPLY_BOTTOM, true) else prefBool(KEY_APPLY_BOTTOM, true)
         set(v) = putBool(KEY_APPLY_BOTTOM, v)
 
+    var applyBack: Boolean
+        get() = isGlobal && getBool(KEY_APPLY_BACK, false)
+        set(v) {
+            if (isGlobal) putBool(KEY_APPLY_BACK, v)
+        }
+
     fun autoRotate(): Boolean = isGlobal && getBool(KEY_AUTO_ROTATE, true)
 
     fun autoSuspend(): Boolean = getBool(KEY_AUTO_SUSPEND, true)
 
+    private fun preampKey(spk: Int): String = when (spk) {
+        0 -> KEY_PREAMP
+        1 -> KEY_PREAMP_BOTTOM
+        else -> KEY_PREAMP_BACK
+    }
+
+    private fun bandCountKey(spk: Int): String = when (spk) {
+        0 -> KEY_BAND_COUNT
+        1 -> KEY_BAND_COUNT_BOTTOM
+        else -> KEY_BAND_COUNT_BACK
+    }
+
+    private fun gainsGlobalKey(spk: Int, count: Int): String = when (spk) {
+        0 -> "misound_eq_gains_$count"
+        1 -> "misound_eq_gains_bottom_$count"
+        else -> "misound_eq_gains_back_$count"
+    }
+
     fun preampOf(spk: Int): Float = (if (isGlobal) {
-        getFloat(if (spk == 0) KEY_PREAMP else KEY_PREAMP_BOTTOM, 0f)
+        getFloat(preampKey(spk), 0f)
     } else {
-        prefFloat(if (spk == 0) KEY_PREAMP else KEY_PREAMP_BOTTOM, 0f)
+        prefFloat(preampKey(spk), 0f)
     }).takeIf { it.isFinite() }?.coerceIn(EqBands.PRE_MIN_DB, EqBands.PRE_MAX_DB) ?: 0f
 
     fun bandCountOf(spk: Int): Int = (if (isGlobal) {
-        getInt(
-            if (spk == 0) KEY_BAND_COUNT else KEY_BAND_COUNT_BOTTOM,
-            EqBands.DEFAULT_COUNT,
-        )
+        getInt(bandCountKey(spk), EqBands.DEFAULT_COUNT)
     } else {
-        prefInt(
-            if (spk == 0) KEY_BAND_COUNT else KEY_BAND_COUNT_BOTTOM,
-            EqBands.DEFAULT_COUNT,
-        )
+        prefInt(bandCountKey(spk), EqBands.DEFAULT_COUNT)
     }).coerceIn(EqBands.MIN_COUNT, EqBands.MAX_COUNT)
 
     fun gainsOf(spk: Int): FloatArray {
@@ -117,7 +135,7 @@ internal class EqSettings(
         val raw = if (isGlobal) {
             Settings.System.getStringForUser(
                 resolver,
-                if (spk == 0) "misound_eq_gains_$n" else "misound_eq_gains_bottom_$n",
+                gainsGlobalKey(spk, n),
                 UserHandle.USER_CURRENT,
             )
         } else {
@@ -138,25 +156,16 @@ internal class EqSettings(
         val text = gains.take(n).joinToString(",")
         if (isGlobal) {
             val user = UserHandle.USER_CURRENT
-            Settings.System.putStringForUser(
-                resolver,
-                if (spk == 0) "misound_eq_gains_$n" else "misound_eq_gains_bottom_$n",
-                text,
-                user,
-            )
-            Settings.System.putFloatForUser(
-                resolver, if (spk == 0) KEY_PREAMP else KEY_PREAMP_BOTTOM, preamp, user,
-            )
-            Settings.System.putIntForUser(
-                resolver, if (spk == 0) KEY_BAND_COUNT else KEY_BAND_COUNT_BOTTOM, n, user,
-            )
+            Settings.System.putStringForUser(resolver, gainsGlobalKey(spk, n), text, user)
+            Settings.System.putFloatForUser(resolver, preampKey(spk), preamp, user)
+            Settings.System.putIntForUser(resolver, bandCountKey(spk), n, user)
         } else {
             putPrefString(if (spk == 0) "gains_$n" else "b_gains_$n", text)
             RouteProfilesUi.putPrefFloat(
-                resolver, profileId, profileKey(if (spk == 0) KEY_PREAMP else KEY_PREAMP_BOTTOM), preamp,
+                resolver, profileId, profileKey(preampKey(spk)), preamp,
             )
             RouteProfilesUi.putPrefInt(
-                resolver, profileId, profileKey(if (spk == 0) KEY_BAND_COUNT else KEY_BAND_COUNT_BOTTOM), n,
+                resolver, profileId, profileKey(bandCountKey(spk)), n,
             )
         }
     }
@@ -165,12 +174,15 @@ internal class EqSettings(
         private const val KEY_ENABLED = "misound_eq_enabled"
         private const val KEY_APPLY_EAR = "misound_eq_apply_ear"
         private const val KEY_APPLY_BOTTOM = "misound_eq_apply_bottom"
+        private const val KEY_APPLY_BACK = "misound_eq_apply_back"
         private const val KEY_AUTO_ROTATE = "misound_eq_auto_rotate"
         private const val KEY_AUTO_SUSPEND = "misound_eq_auto_suspend"
         private const val KEY_PREAMP = "misound_eq_preamp"
         private const val KEY_BAND_COUNT = "misound_eq_band_count"
         private const val KEY_PREAMP_BOTTOM = "misound_eq_preamp_bottom"
         private const val KEY_BAND_COUNT_BOTTOM = "misound_eq_band_count_bottom"
+        private const val KEY_PREAMP_BACK = "misound_eq_preamp_back"
+        private const val KEY_BAND_COUNT_BACK = "misound_eq_band_count_back"
 
         /** Settings for the output that is currently routed. */
         fun active(resolver: ContentResolver) =

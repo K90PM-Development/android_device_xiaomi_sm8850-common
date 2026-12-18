@@ -71,16 +71,20 @@
     <string name="eq_category_title">Эквалайзер разговорного динамика</string>
     <string name="eq_enabled_title">Включить эквалайзер разговорного динамика</string>
     <string name="eq_enabled_summary">Применяет отдельный эквалайзер для каждого встроенного динамика</string>
-    <string name="eq_apply_ear_title">Эквалайзер на разговорном динамике</string>
-    <string name="eq_apply_ear_summary">Применяет профиль разговорного динамика к его каналу</string>
+    <string name="eq_apply_ear_title">Эквалайзер на верхнем динамике</string>
+    <string name="eq_apply_ear_summary">Применяет профиль верхнего (разговорного) динамика к его каналу</string>
     <string name="eq_apply_bottom_title">Эквалайзер на нижнем динамике</string>
     <string name="eq_apply_bottom_summary">Применяет профиль нижнего динамика к его каналу</string>
+    <string name="eq_apply_back_title">Эквалайзер на заднем динамике (сабвуфере)</string>
+    <string name="eq_apply_back_summary">Применяет профиль сабвуфера к заднему динамику (требуется Bose Classic)</string>
+    <string name="eq_apply_back_requires_dolby">Требуется звуковой движок Bose Classic (Dolby 2.1)</string>
     <string name="eq_auto_rotate_title">Следовать повороту экрана</string>
     <string name="eq_auto_rotate_summary">Меняет профили местами (Л/П), когда экран перевёрнут</string>
     <string name="eq_auto_suspend_title">Отключать при использовании наушников</string>
     <string name="eq_auto_suspend_summary">Приостанавливает эквалайзер, пока подключён проводной, USB или Bluetooth-звук</string>
-    <string name="eq_edit_earpiece">Изменить профиль разговорного динамика</string>
-    <string name="eq_edit_bottom">Изменить профиль нижнего динамика</string>
+    <string name="eq_edit_earpiece">Изменить полосы верхнего динамика</string>
+    <string name="eq_edit_bottom">Изменить полосы нижнего динамика</string>
+    <string name="eq_edit_back">Изменить полосы заднего динамика (сабвуфера)</string>
     <string name="eq_preamp_title">Предусилитель</string>
     <string name="eq_bands_message">Предусилитель: %1$s дБ, активных полос: %2$d</string>
     <string name="eq_band_freq_hz">%1$d Гц</string>
@@ -92,8 +96,9 @@
     <string name="eq_reset_ok">Сбросить</string>
     <string name="eq_reset_cancel">Отмена</string>
     <string name="eq_reset_summary">Возвращает все полосы этого профиля к 0 дБ</string>
-    <string name="eq_reset_earpiece_title">Сбросить профиль разговорного динамика</string>
+    <string name="eq_reset_earpiece_title">Сбросить профиль верхнего динамика</string>
     <string name="eq_reset_bottom_title">Сбросить профиль нижнего динамика</string>
+    <string name="eq_reset_back_title">Сбросить профиль заднего динамика (сабвуфера)</string>
 
     <!-- Earpiece virtual bass (companion AIDL effect) -->
     <string name="bass_edit_earpiece">Виртуальный бас: разговорный динамик</string>

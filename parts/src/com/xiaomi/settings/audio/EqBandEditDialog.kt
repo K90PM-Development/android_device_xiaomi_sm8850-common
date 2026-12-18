@@ -248,7 +248,11 @@ class EqBandEditDialog : DialogFragment() {
         val dialog = AlertDialog.Builder(context)
             .setTitle(
                 context.getString(
-                    if (speaker == 0) R.string.eq_edit_earpiece else R.string.eq_edit_bottom,
+                    when (speaker) {
+                        0 -> R.string.eq_edit_earpiece
+                        1 -> R.string.eq_edit_bottom
+                        else -> R.string.eq_edit_back
+                    },
                 ),
             )
             .setView(container)
