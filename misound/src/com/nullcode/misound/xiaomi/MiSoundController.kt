@@ -127,7 +127,12 @@ internal class MiSoundController private constructor(
     private class ControlLostException(message: String) : IllegalStateException(message)
 
     private val audioManager = context.getSystemService(AudioManager::class.java)!!
-    private val boseEnabled = SystemProperties.getBoolean(PROP_BOSE_EFFECT_ENABLE, false)
+    private val dolbyBaseAobs: Map<String, DolbyAudioEffect.AudioOptimizerBands> by lazy {
+        DolbyAudioEffect.loadSpeakerAudioOptimizerTunings()
+    }
+    private val boseEnabled =
+        SystemProperties.getBoolean(PROP_BOSE_EFFECT_ENABLE, false) ||
+            dolbyBaseAobs.containsKey("speaker_bass")
     private val thread = HandlerThread("MiSoundController").apply { start() }
     private val worker = Handler(thread.looper)
     private val executor = Executor { worker.post(it) }
@@ -152,9 +157,6 @@ internal class MiSoundController private constructor(
     private var lastDolbyDap: DolbyDapState? = null
     private var lastDolbyGeq: GeqState? = null
     private var lastDolbySubEq: SubEqState? = null
-    private val dolbyBaseAobs: Map<String, DolbyAudioEffect.AudioOptimizerBands> by lazy {
-        DolbyAudioEffect.loadSpeakerAudioOptimizerTunings()
-    }
 
     private var lastMiSoundMode: Int? = null
     private var lastMiSoundSurround: Int? = null
@@ -167,6 +169,7 @@ internal class MiSoundController private constructor(
     private var nextRetryUptime = 0L
 
     private val applyTask = Runnable { applyStateOnWorker() }
+    private val subEqReapplyTask = Runnable { reapplySubEqOnWorker() }
 
     private val routeListener = AudioManager.OnDevicesForAttributesChangedListener { _, _ ->
         dlog(TAG, "onDevicesForAttributesChanged")
@@ -227,7 +230,7 @@ internal class MiSoundController private constructor(
     }
 
     init {
-        dlog(TAG, "initialized (boseEnabled=$boseEnabled)")
+        Log.i(TAG, "initialized (boseEnabled=$boseEnabled, speakerAobsTunings=${dolbyBaseAobs.size})")
     }
 
     fun onBootCompleted() {
@@ -557,6 +560,7 @@ internal class MiSoundController private constructor(
             lastDolbySubEq = null
         }
 
+        var dolbyCoreChanged = profileChanged || tuningChanged
         val desiredDap = DolbyDapState(
             ieq = config.dolbyIeq,
             dialogEnable = config.dolbyDialogEnable,
@@ -567,6 +571,7 @@ internal class MiSoundController private constructor(
             surroundVirtualizer = config.dolbySurroundVirtualizer,
         )
         if (lastDolbyDap != desiredDap) {
+            dolbyCoreChanged = true
             applyOpt("virtualBass") { dolby.setVirtualBassEnabled(profile, desiredDap.virtualBass) }
             applyOpt("ieqPreset") { dolby.setIeqPreset(profile, desiredDap.ieq) }
             applyOpt("dialogEnable") { dolby.setDialogEnhancerEnabled(profile, desiredDap.dialogEnable) }
@@ -590,6 +595,7 @@ internal class MiSoundController private constructor(
             bands = if (config.geqEnabled) config.geqBands else List(MiSoundConstants.GEQ_BAND_COUNT) { 0f },
         )
         if (lastDolbyGeq != desiredGeq) {
+            dolbyCoreChanged = true
             applyOpt("dolbyGeq") {
                 if (desiredGeq.enabled) {
                     dolby.setGeqEnabled(profile, true)
@@ -605,42 +611,64 @@ internal class MiSoundController private constructor(
             lastDolbyGeq = desiredGeq
         }
 
-        if (boseEnabled && tuning != null) {
-            val base = dolbyBaseAobs[tuning]
-            if (base != null) {
-                val eq = EqSettings(context.contentResolver)
-                val subActive = eq.enabled && eq.applyBack
-                val desiredSubEq = SubEqState(
-                    active = subActive,
-                    preamp = if (subActive) eq.preampOf(2) else 0f,
-                    gains = if (subActive) eq.gainsOf(2).toList() else emptyList(),
-                )
-                if (lastDolbySubEq != desiredSubEq) {
-                    if (subActive) {
-                        val targetFreqs = FloatArray(base.freqs.size) { base.freqs[it].toFloat() }
-                        val interp = EqBands.interpolateToFreqs(
-                            desiredSubEq.gains.toFloatArray(),
-                            targetFreqs,
-                        )
-                        val adjustedLs = IntArray(base.leftSurround.size) { i ->
-                            val deltaQ4 = ((desiredSubEq.preamp + interp[i]) * 16f).roundToInt()
-                            (base.leftSurround[i] + deltaQ4)
-                                .coerceIn(DolbyAudioEffect.AOBS_MIN_GAIN, DolbyAudioEffect.AOBS_MAX_GAIN)
-                        }
-                        applyOpt("dolbySubEq") {
-                            dolby.setAudioOptimizerBands(base.copy(leftSurround = adjustedLs))
-                        }
-                    } else if (lastDolbySubEq?.active == true) {
-                        applyOpt("dolbySubEqReset") {
-                            dolby.setAudioOptimizerBands(base)
-                        }
-                    }
-                    lastDolbySubEq = desiredSubEq
-                }
-            }
+        val subActive = if (boseEnabled && tuning != null) {
+            applySubEq(dolby, tuning, force = false)
+        } else {
+            false
+        }
+        worker.removeCallbacks(subEqReapplyTask)
+        if (subActive && dolbyCoreChanged) {
+            worker.postDelayed(subEqReapplyTask, 200L)
         }
 
         return true
+    }
+
+    private fun applySubEq(dolby: DolbyAudioEffect, tuning: String, force: Boolean): Boolean {
+        val base = dolbyBaseAobs[tuning] ?: return false
+        val eq = EqSettings(context.contentResolver)
+        val subActive = eq.enabled && eq.applyBack
+        val desiredSubEq = SubEqState(
+            active = subActive,
+            preamp = if (subActive) eq.preampOf(2) else 0f,
+            gains = if (subActive) eq.gainsOf(2).toList() else emptyList(),
+        )
+        if (force || lastDolbySubEq != desiredSubEq) {
+            if (subActive) {
+                val targetFreqs = FloatArray(base.freqs.size) { base.freqs[it].toFloat() }
+                val interp = EqBands.interpolateToFreqs(
+                    desiredSubEq.gains.toFloatArray(),
+                    targetFreqs,
+                )
+                val adjustedLs = IntArray(base.leftSurround.size) { i ->
+                    val deltaQ4 = ((desiredSubEq.preamp + interp[i]) * 16f).roundToInt()
+                    (base.leftSurround[i] + deltaQ4)
+                        .coerceIn(DolbyAudioEffect.AOBS_MIN_GAIN, DolbyAudioEffect.AOBS_MAX_GAIN)
+                }
+                applyOpt("dolbySubEq") {
+                    dolby.setAudioOptimizerBands(base.copy(leftSurround = adjustedLs))
+                }
+                Log.i(
+                    TAG,
+                    "dolbySubEq applied (tuning=$tuning, force=$force, " +
+                        "sub47=${adjustedLs[0]}, sub141=${adjustedLs[1]})",
+                )
+            } else if (lastDolbySubEq?.active == true) {
+                applyOpt("dolbySubEqReset") {
+                    dolby.setAudioOptimizerBands(base)
+                }
+            }
+            lastDolbySubEq = desiredSubEq
+        }
+        return subActive
+    }
+
+    private fun reapplySubEqOnWorker() {
+        if (!serverAvailable || expectedDolbyEnabled != true) return
+        val dolby = dolbyEffect ?: return
+        val tuning = lastDolbyTuning ?: return
+        if (!runCatching { dolby.hasControl() }.getOrDefault(false)) return
+        applySubEq(dolby, tuning, force = true)
     }
 
     private fun applyMiSoundBalanced(config: AudioConfig, volume: Int) {
@@ -707,6 +735,7 @@ internal class MiSoundController private constructor(
     }
 
     private fun suspendAll(clearActiveEffect: Boolean) {
+        worker.removeCallbacks(subEqReapplyTask)
         dolbyEffect?.let { dolby ->
             if (expectedDolbyEnabled != false && runCatching { dolby.hasControl() }.getOrDefault(false)) {
                 runCatching { disableDolbyHandle(dolby) }
@@ -738,6 +767,7 @@ internal class MiSoundController private constructor(
     }
 
     private fun releaseHandles() {
+        worker.removeCallbacks(subEqReapplyTask)
         dolbyEffect?.let { effect ->
             runCatching {
                 effect.setControlStatusListener(null)
