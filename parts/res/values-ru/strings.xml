@@ -17,7 +17,6 @@
     <string name="misound_enabled_title">Включить MiSound</string>
     <string name="misound_enabled_summary">Выводит басы на задний динамик для объёмного звука 2.1</string>
     <string name="misound_mode_title">Режим</string>
-    <string name="misound_mode_summary">Выберите, как работает нижний динамик</string>
     <string name="misound_engine_title">Звуковой движок</string>
     <string name="misound_engine_classic">Bose Classic (Dolby 2.1)</string>
     <string name="misound_engine_balanced">Bose Balanced (MiSound)</string>
@@ -87,8 +86,6 @@
     <string name="eq_edit_back">Изменить полосы заднего динамика (сабвуфера)</string>
     <string name="eq_preamp_title">Предусилитель</string>
     <string name="eq_bands_message">Предусилитель: %1$s дБ, активных полос: %2$d</string>
-    <string name="eq_band_freq_hz">%1$d Гц</string>
-    <string name="eq_band_freq_khz">%1$s кГц</string>
     <string name="eq_gain_value">%1$s дБ</string>
     <string name="eq_gain_seekbar_label">%1$s: %2$s</string>
     <string name="eq_reset_title">Сбросить до плоской характеристики</string>
@@ -99,17 +96,6 @@
     <string name="eq_reset_earpiece_title">Сбросить профиль верхнего динамика</string>
     <string name="eq_reset_bottom_title">Сбросить профиль нижнего динамика</string>
     <string name="eq_reset_back_title">Сбросить профиль заднего динамика (сабвуфера)</string>
-
-    <!-- Earpiece virtual bass (companion AIDL effect) -->
-    <string name="bass_edit_earpiece">Виртуальный бас: разговорный динамик</string>
-    <string name="bass_edit_bottom">Виртуальный бас: нижний динамик</string>
-    <string name="bass_strength_title">Сила</string>
-    <string name="bass_body_title">Плотность</string>
-    <string name="bass_limiter_title">Ограничитель уровня</string>
-    <string name="bass_ceiling_title">Порог</string>
-    <string name="bass_limiter_on">ограничитель включён</string>
-    <string name="bass_limiter_off">ограничитель выключен</string>
-    <string name="bass_bands_message">Сила %1$d%%, плотность %2$d%%, %3$s</string>
 
     <!-- Per-output-device profiles (EarpieceEQ v0.21 route system) -->
     <string name="eq_output_title">Текущий выход</string>
