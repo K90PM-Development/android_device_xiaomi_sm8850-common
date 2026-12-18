@@ -841,7 +841,6 @@ vendor/bin/mlid
 vendor/bin/slim_daemon
 vendor/bin/xtra-daemon
 vendor/bin/xtwifi-client
-vendor/etc/gps.conf
 vendor/etc/init/loc-launcher.rc
 vendor/etc/init/lowi-server.rc
 vendor/etc/init/xtra-daemon.rc

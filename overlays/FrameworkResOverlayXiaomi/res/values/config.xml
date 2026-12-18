@@ -425,4 +425,16 @@
     <!-- Default value for fp screen off unlock toggle, it only works for the devices that support
          fp screen off unlock-->
     <bool name="config_screen_off_udfps_default_on">false</bool>
+
+    <!-- GNSS configurations to override AOSP carrier config defaults -->
+    <string-array name="config_gnssParameters" translatable="false">
+        <item>SUPL_HOST=supl.google.com</item>
+        <item>SUPL_PORT=7275</item>
+        <item>SUPL_VER=0x20004</item>
+        <item>SUPL_MODE=3</item>
+        <item>LPP_PROFILE=0xf</item>
+        <item>A_GLONASS_POS_PROTOCOL_SELECT=0xf</item>
+        <item>USE_EMERGENCY_PDN_FOR_EMERGENCY_SUPL=0</item>
+        <item>NFW_PROXY_APPS=com.google.android.carrierlocation</item>
+    </string-array>
 </resources>
