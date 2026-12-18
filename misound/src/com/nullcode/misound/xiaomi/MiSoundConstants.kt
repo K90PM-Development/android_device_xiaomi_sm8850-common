@@ -128,6 +128,7 @@ class MiSoundConstants {
         // Which speaker channels the EQ is applied to.
         const val SETTING_KEY_EQ_APPLY_EAR = "misound_eq_apply_ear"
         const val SETTING_KEY_EQ_APPLY_BOTTOM = "misound_eq_apply_bottom"
+        const val SETTING_KEY_EQ_APPLY_BACK = "misound_eq_apply_back"
 
         // Behaviour toggles.
         const val SETTING_KEY_EQ_AUTO_ROTATE = "misound_eq_auto_rotate"
@@ -135,15 +136,18 @@ class MiSoundConstants {
 
         // Per-speaker profiles: preamp (float), band count (int) and the gain
         // vector (comma-separated string, key carries the band count). Keys
-        // for the bottom speaker mirror the earpiece ones with a _bottom
-        // suffix; gains keys carry the count, e.g. misound_eq_gains_10 /
-        // misound_eq_gains_bottom_32.
+        // for the bottom and back speakers mirror the earpiece ones with a
+        // _bottom / _back suffix; gains keys carry the count, e.g.
+        // misound_eq_gains_10 / misound_eq_gains_bottom_10 / misound_eq_gains_back_10.
         const val SETTING_KEY_EQ_PREAMP = "misound_eq_preamp"
         const val SETTING_KEY_EQ_BAND_COUNT = "misound_eq_band_count"
         const val SETTING_KEY_EQ_GAINS_PREFIX = "misound_eq_gains_"
         const val SETTING_KEY_EQ_PREAMP_BOTTOM = "misound_eq_preamp_bottom"
         const val SETTING_KEY_EQ_BAND_COUNT_BOTTOM = "misound_eq_band_count_bottom"
         const val SETTING_KEY_EQ_GAINS_BOTTOM_PREFIX = "misound_eq_gains_bottom_"
+        const val SETTING_KEY_EQ_PREAMP_BACK = "misound_eq_preamp_back"
+        const val SETTING_KEY_EQ_BAND_COUNT_BACK = "misound_eq_band_count_back"
+        const val SETTING_KEY_EQ_GAINS_BACK_PREFIX = "misound_eq_gains_back_"
 
         // First-boot marker: set to 1 after the bundled earpiece_eq_defaults
         // JSON has been written into the keys above, so the user's own edits

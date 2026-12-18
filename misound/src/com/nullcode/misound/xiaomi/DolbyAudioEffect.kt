@@ -7,7 +7,11 @@
 package com.nullcode.misound.xiaomi
 
 import android.media.audiofx.AudioEffect
+import android.util.Log
+import android.util.Xml
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.dlog
+import org.xmlpull.v1.XmlPullParser
+import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.UUID
@@ -92,6 +96,33 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         setDapParameter(profile, DS_PARAM_GEQ_BAND_GAINS, clamped)
     }
 
+    /**
+     * Pushes the 20-band 4-channel `audio-optimizer-bands` (`aobs`) curve for
+     * [AUDIO_DEVICE_OUT_SPEAKER] via `EFFECT_PARAM_SET_VALUES` (param 0).
+     */
+    fun setAudioOptimizerBands(bands: AudioOptimizerBands) {
+        val n = bands.freqs.size
+        require(n == 20 && bands.left.size == n && bands.right.size == n &&
+            bands.leftSurround.size == n && bands.rightSurround.size == n) {
+            "AudioOptimizerBands requires 20 bands per channel"
+        }
+        val payload = IntArray(5 + 2 + n * 5)
+        var idx = 0
+        payload[idx++] = AUDIO_DEVICE_OUT_SPEAKER
+        payload[idx++] = 1
+        payload[idx++] = AUDIO_DEVICE_OUT_SPEAKER
+        payload[idx++] = PARAM_AOBS
+        payload[idx++] = 2 + n * 5
+        payload[idx++] = n
+        payload[idx++] = 4
+        for (i in 0 until n) payload[idx++] = bands.freqs[i]
+        for (i in 0 until n) payload[idx++] = bands.left[i].coerceIn(AOBS_MIN_GAIN, AOBS_MAX_GAIN)
+        for (i in 0 until n) payload[idx++] = bands.right[i].coerceIn(AOBS_MIN_GAIN, AOBS_MAX_GAIN)
+        for (i in 0 until n) payload[idx++] = bands.leftSurround[i].coerceIn(AOBS_MIN_GAIN, AOBS_MAX_GAIN)
+        for (i in 0 until n) payload[idx++] = bands.rightSurround[i].coerceIn(AOBS_MIN_GAIN, AOBS_MAX_GAIN)
+        checkStatus(setParameter(EFFECT_PARAM_SET_VALUES, int32Array(*payload)))
+    }
+
     private fun setDapParameter(profile: Int, paramId: Int, values: IntArray) {
         val payload = IntArray(4 + values.size)
         payload[0] = EFFECT_PARAM_PROFILE_PARAMETER
@@ -119,10 +150,17 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
             UUID.fromString("9d4921da-8225-4f29-aefa-39537a04bcaa")
 
         private const val EFFECT_PARAM_EFFECT_ENABLE = 0
+        private const val EFFECT_PARAM_SET_VALUES = 0
         private const val EFFECT_PARAM_SELECTED_TUNING = 4
         private const val EFFECT_PARAM_CPDP_VALUES = 5
         private const val EFFECT_PARAM_PROFILE_PARAMETER = 16777216
         private const val EFFECT_PARAM_PROFILE = 167772160
+
+        private const val AUDIO_DEVICE_OUT_SPEAKER = 0x2
+        private const val PARAM_AOBS = 0x73626f61 // "aobs"
+
+        const val AOBS_MIN_GAIN = -576
+        const val AOBS_MAX_GAIN = 576
 
         private const val DS_PARAM_SPEAKER_VIRTUALIZER = 102
         private const val DS_PARAM_VOLUME_LEVELER_ENABLE = 103
@@ -175,5 +213,95 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
                 (db * 16f).roundToInt().coerceIn(-192, 192)
             }
         }
+
+        fun loadSpeakerAudioOptimizerTunings(): Map<String, AudioOptimizerBands> {
+            val file = listOf(
+                File("/odm/etc/dolby/dax-default.xml"),
+                File("/vendor/etc/dolby/dax-default.xml"),
+            ).firstOrNull { it.isFile && it.canRead() } ?: return emptyMap()
+
+            return try {
+                val result = HashMap<String, AudioOptimizerBands>()
+                file.inputStream().use { stream ->
+                    val parser = Xml.newPullParser()
+                    parser.setInput(stream, "UTF-8")
+
+                    var inSpeakerTuning = false
+                    var tuningName: String? = null
+                    val deviceIds = ArrayList<String>()
+                    val freqs = ArrayList<Int>(20)
+                    val left = ArrayList<Int>(20)
+                    val right = ArrayList<Int>(20)
+                    val ls = ArrayList<Int>(20)
+                    val rs = ArrayList<Int>(20)
+
+                    var event = parser.eventType
+                    while (event != XmlPullParser.END_DOCUMENT) {
+                        when (event) {
+                            XmlPullParser.START_TAG -> when (parser.name) {
+                                "tuning" -> {
+                                    val outCh = parser.getAttributeValue(null, "output_channels")
+                                    val name = parser.getAttributeValue(null, "name")
+                                    inSpeakerTuning = outCh == "4" && name != null
+                                    tuningName = name
+                                    deviceIds.clear()
+                                    freqs.clear()
+                                    left.clear()
+                                    right.clear()
+                                    ls.clear()
+                                    rs.clear()
+                                }
+                                "device_id" -> if (inSpeakerTuning) {
+                                    parser.getAttributeValue(null, "id")?.let { deviceIds.add(it) }
+                                }
+                                "band_optimizer" -> if (inSpeakerTuning) {
+                                    val f = parser.getAttributeValue(null, "frequency")?.toIntOrNull()
+                                    val gl = parser.getAttributeValue(null, "gain_left")?.toIntOrNull()
+                                    val gr = parser.getAttributeValue(null, "gain_right")?.toIntOrNull()
+                                    val gls = parser.getAttributeValue(null, "gain_left_surround")?.toIntOrNull()
+                                    val grs = parser.getAttributeValue(null, "gain_right_surround")?.toIntOrNull()
+                                    if (f != null && gl != null && gr != null && gls != null && grs != null) {
+                                        freqs.add(f)
+                                        left.add(gl)
+                                        right.add(gr)
+                                        ls.add(gls)
+                                        rs.add(grs)
+                                    }
+                                }
+                            }
+                            XmlPullParser.END_TAG -> if (parser.name == "tuning" && inSpeakerTuning) {
+                                if (freqs.size == 20) {
+                                    val bands = AudioOptimizerBands(
+                                        freqs = freqs.toIntArray(),
+                                        left = left.toIntArray(),
+                                        right = right.toIntArray(),
+                                        leftSurround = ls.toIntArray(),
+                                        rightSurround = rs.toIntArray(),
+                                    )
+                                    tuningName?.let { result[it] = bands }
+                                    for (id in deviceIds) {
+                                        result[id] = bands
+                                    }
+                                }
+                                inSpeakerTuning = false
+                            }
+                        }
+                        event = parser.next()
+                    }
+                }
+                result
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to load audio-optimizer-bands from ${file.path}", t)
+                emptyMap()
+            }
+        }
     }
+
+    data class AudioOptimizerBands(
+        val freqs: IntArray,
+        val left: IntArray,
+        val right: IntArray,
+        val leftSurround: IntArray,
+        val rightSurround: IntArray,
+    )
 }

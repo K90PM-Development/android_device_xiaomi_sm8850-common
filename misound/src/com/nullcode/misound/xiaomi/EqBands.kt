@@ -10,16 +10,20 @@ import kotlin.math.ln
 import kotlin.math.sqrt
 
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_EQ_ENABLED
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_APPLY_BACK
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_APPLY_BOTTOM
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_APPLY_EAR
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_AUTO_ROTATE
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_AUTO_SUSPEND
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_BAND_COUNT
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_BAND_COUNT_BACK
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_BAND_COUNT_BOTTOM
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_ENABLED
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_GAINS_BACK_PREFIX
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_GAINS_BOTTOM_PREFIX
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_GAINS_PREFIX
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PREAMP
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PREAMP_BACK
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PREAMP_BOTTOM
 
 /**
@@ -87,17 +91,24 @@ internal object EqBands {
      * monotone cubic (PCHIP) interpolation over log-frequency: smooth between
      * control points, no overshoot, edges held flat.
      */
-    fun interpolate(userGains: FloatArray): FloatArray {
-        val q = gridCenters()
+    fun interpolate(userGains: FloatArray): FloatArray =
+        interpolateToFreqs(userGains, FloatArray(GRID.size) { gridCenters()[it].toFloat() })
+
+    /**
+     * Interpolates [userGains] onto arbitrary [targetFreqs] (Hz) with monotone
+     * cubic (PCHIP) interpolation over log-frequency.
+     */
+    fun interpolateToFreqs(userGains: FloatArray, targetFreqs: FloatArray): FloatArray {
         val n = userGains.size
         if (n <= 1) {
-            val v = if (n == 1) userGains[0] else 0f
-            return FloatArray(q.size) { v }
+            val v = (if (n == 1) userGains[0] else 0f).coerceIn(MIN_DB, MAX_DB)
+            return FloatArray(targetFreqs.size) { v }
         }
         val uf = freqs(n)
         val x = DoubleArray(n) { ln(uf[it].toDouble()) }
         val y = DoubleArray(n) { userGains[it].toDouble() }
-        val out = EqInterp.pchip(x, y, DoubleArray(q.size) { ln(q[it]) })
+        val q = DoubleArray(targetFreqs.size) { ln(targetFreqs[it].toDouble()) }
+        val out = EqInterp.pchip(x, y, q)
         return FloatArray(out.size) { out[it].toFloat().coerceIn(MIN_DB, MAX_DB) }
     }
 }
@@ -284,6 +295,13 @@ internal class EqSettings(
         get() = getBool(SETTING_KEY_EQ_APPLY_BOTTOM, true)
         set(v) = putBool(SETTING_KEY_EQ_APPLY_BOTTOM, v)
 
+    /** Apply EQ to the back speaker / subwoofer (speaker 2, built-in speaker only). */
+    var applyBack: Boolean
+        get() = isGlobal && getBool(SETTING_KEY_EQ_APPLY_BACK, false)
+        set(v) {
+            if (isGlobal) putBool(SETTING_KEY_EQ_APPLY_BACK, v)
+        }
+
     /**
      * Auto-swap L/R so the earpiece stays the earpiece in reverse orientations.
      * Rotation only makes sense for the built-in speakers; external outputs
@@ -317,15 +335,31 @@ internal class EqSettings(
             )
         }
 
+    private fun preampKey(spk: Int): String = when (spk) {
+        0 -> SETTING_KEY_EQ_PREAMP
+        1 -> SETTING_KEY_EQ_PREAMP_BOTTOM
+        else -> SETTING_KEY_EQ_PREAMP_BACK
+    }
+
+    private fun bandCountKey(spk: Int): String = when (spk) {
+        0 -> SETTING_KEY_EQ_BAND_COUNT
+        1 -> SETTING_KEY_EQ_BAND_COUNT_BOTTOM
+        else -> SETTING_KEY_EQ_BAND_COUNT_BACK
+    }
+
+    private fun gainsKey(spk: Int, count: Int): String = when (spk) {
+        0 -> "$SETTING_KEY_EQ_GAINS_PREFIX$count"
+        1 -> "$SETTING_KEY_EQ_GAINS_BOTTOM_PREFIX$count"
+        else -> "$SETTING_KEY_EQ_GAINS_BACK_PREFIX$count"
+    }
+
     fun preampOf(spk: Int): Float =
-        getFloat(if (spk == 0) SETTING_KEY_EQ_PREAMP else SETTING_KEY_EQ_PREAMP_BOTTOM, 0f)
+        getFloat(preampKey(spk), 0f)
             .takeIf { it.isFinite() }?.coerceIn(EqBands.PRE_MIN_DB, EqBands.PRE_MAX_DB) ?: 0f
 
     fun bandCountOf(spk: Int): Int =
-        getInt(
-            if (spk == 0) SETTING_KEY_EQ_BAND_COUNT else SETTING_KEY_EQ_BAND_COUNT_BOTTOM,
-            EqBands.DEFAULT_COUNT,
-        ).coerceIn(EqBands.MIN_COUNT, EqBands.MAX_COUNT)
+        getInt(bandCountKey(spk), EqBands.DEFAULT_COUNT)
+            .coerceIn(EqBands.MIN_COUNT, EqBands.MAX_COUNT)
 
     /**
      * Gains of speaker [spk], stored as a comma-separated string under a key
@@ -333,8 +367,7 @@ internal class EqSettings(
      */
     fun gainsOf(spk: Int): FloatArray {
         val n = bandCountOf(spk)
-        val key = if (spk == 0) "$SETTING_KEY_EQ_GAINS_PREFIX$n" else "$SETTING_KEY_EQ_GAINS_BOTTOM_PREFIX$n"
-        val parsed = getString(key)?.split(",")?.mapNotNull { it.toFloatOrNull() }
+        val parsed = getString(gainsKey(spk, n))?.split(",")?.mapNotNull { it.toFloatOrNull() }
         return if (parsed != null && parsed.size == n) {
             FloatArray(n) {
                 parsed[it].takeIf { g -> g.isFinite() }?.coerceIn(EqBands.MIN_DB, EqBands.MAX_DB) ?: 0f
@@ -346,13 +379,9 @@ internal class EqSettings(
 
     fun setProfile(spk: Int, preamp: Float, gains: FloatArray) {
         val n = gains.size.coerceIn(EqBands.MIN_COUNT, EqBands.MAX_COUNT)
-        val key = if (spk == 0) "$SETTING_KEY_EQ_GAINS_PREFIX$n" else "$SETTING_KEY_EQ_GAINS_BOTTOM_PREFIX$n"
-        putString(key, gains.take(n).joinToString(","))
-        putFloat(if (spk == 0) SETTING_KEY_EQ_PREAMP else SETTING_KEY_EQ_PREAMP_BOTTOM, preamp)
-        putInt(
-            if (spk == 0) SETTING_KEY_EQ_BAND_COUNT else SETTING_KEY_EQ_BAND_COUNT_BOTTOM,
-            n,
-        )
+        putString(gainsKey(spk, n), gains.take(n).joinToString(","))
+        putFloat(preampKey(spk), preamp)
+        putInt(bandCountKey(spk), n)
     }
 
     /** Settings for the profile of the output currently routed to. */

@@ -58,6 +58,11 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_DOLBY_
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_DOLBY_VIRTUAL_BASS
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_DOLBY_VOLUME_LEVELER
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_DOLBY_VOLUME_LEVELER_AMOUNT
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_APPLY_BACK
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_BAND_COUNT_BACK
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_ENABLED
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_GAINS_BACK_PREFIX
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_PREAMP_BACK
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_GEQ_BANDS
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_GEQ_ENABLED
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_GEQ_PRESET
@@ -67,6 +72,7 @@ import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.TUNING_VOL_SMALL_M
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.dlog
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.parseGeqBands
 import java.util.concurrent.Executor
+import kotlin.math.roundToInt
 
 /**
  * Singleton controller that owns the active global audio engine on session 0:
@@ -100,6 +106,12 @@ internal class MiSoundController private constructor(
     private data class GeqState(
         val enabled: Boolean,
         val bands: List<Float>,
+    )
+
+    private data class SubEqState(
+        val active: Boolean,
+        val preamp: Float,
+        val gains: List<Float>,
     )
 
     private data class DolbyDapState(
@@ -139,6 +151,10 @@ internal class MiSoundController private constructor(
     private var lastDolbyTuning: String? = null
     private var lastDolbyDap: DolbyDapState? = null
     private var lastDolbyGeq: GeqState? = null
+    private var lastDolbySubEq: SubEqState? = null
+    private val dolbyBaseAobs: Map<String, DolbyAudioEffect.AudioOptimizerBands> by lazy {
+        DolbyAudioEffect.loadSpeakerAudioOptimizerTunings()
+    }
 
     private var lastMiSoundMode: Int? = null
     private var lastMiSoundSurround: Int? = null
@@ -249,6 +265,12 @@ internal class MiSoundController private constructor(
                 SETTING_KEY_DOLBY_VOLUME_LEVELER_AMOUNT,
                 SETTING_KEY_DOLBY_VIRTUAL_BASS,
                 SETTING_KEY_DOLBY_SURROUND_VIRTUALIZER,
+                SETTING_KEY_EQ_ENABLED,
+                SETTING_KEY_EQ_APPLY_BACK,
+                SETTING_KEY_EQ_PREAMP_BACK,
+                SETTING_KEY_EQ_BAND_COUNT_BACK,
+                *(EqBands.MIN_COUNT..EqBands.MAX_COUNT)
+                    .map { "$SETTING_KEY_EQ_GAINS_BACK_PREFIX$it" }.toTypedArray(),
             )
             for (key in keys) {
                 resolver.registerContentObserver(
@@ -532,6 +554,7 @@ internal class MiSoundController private constructor(
         if (profileChanged || tuningChanged) {
             lastDolbyDap = null
             lastDolbyGeq = null
+            lastDolbySubEq = null
         }
 
         val desiredDap = DolbyDapState(
@@ -580,6 +603,41 @@ internal class MiSoundController private constructor(
                 }
             }
             lastDolbyGeq = desiredGeq
+        }
+
+        if (boseEnabled && tuning != null) {
+            val base = dolbyBaseAobs[tuning]
+            if (base != null) {
+                val eq = EqSettings(context.contentResolver)
+                val subActive = eq.enabled && eq.applyBack
+                val desiredSubEq = SubEqState(
+                    active = subActive,
+                    preamp = if (subActive) eq.preampOf(2) else 0f,
+                    gains = if (subActive) eq.gainsOf(2).toList() else emptyList(),
+                )
+                if (lastDolbySubEq != desiredSubEq) {
+                    if (subActive) {
+                        val targetFreqs = FloatArray(base.freqs.size) { base.freqs[it].toFloat() }
+                        val interp = EqBands.interpolateToFreqs(
+                            desiredSubEq.gains.toFloatArray(),
+                            targetFreqs,
+                        )
+                        val adjustedLs = IntArray(base.leftSurround.size) { i ->
+                            val deltaQ4 = ((desiredSubEq.preamp + interp[i]) * 16f).roundToInt()
+                            (base.leftSurround[i] + deltaQ4)
+                                .coerceIn(DolbyAudioEffect.AOBS_MIN_GAIN, DolbyAudioEffect.AOBS_MAX_GAIN)
+                        }
+                        applyOpt("dolbySubEq") {
+                            dolby.setAudioOptimizerBands(base.copy(leftSurround = adjustedLs))
+                        }
+                    } else if (lastDolbySubEq?.active == true) {
+                        applyOpt("dolbySubEqReset") {
+                            dolby.setAudioOptimizerBands(base)
+                        }
+                    }
+                    lastDolbySubEq = desiredSubEq
+                }
+            }
         }
 
         return true
@@ -710,6 +768,7 @@ internal class MiSoundController private constructor(
         lastDolbyTuning = null
         lastDolbyDap = null
         lastDolbyGeq = null
+        lastDolbySubEq = null
     }
 
     private fun invalidateMiSoundCaches() {

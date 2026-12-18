@@ -19,6 +19,7 @@ import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_EQ_ENABLED
+import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_APPLY_BACK
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_APPLY_BOTTOM
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_APPLY_EAR
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_AUTO_ROTATE
@@ -283,6 +284,7 @@ internal class MiSoundEqController private constructor(private val context: Cont
             val applyBottom = prefs.optBoolean("apply_bottom", true)
             Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_APPLY_EAR, if (applyEar) 1 else 0, user)
             Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_APPLY_BOTTOM, if (applyBottom) 1 else 0, user)
+            Settings.System.putIntForUser(resolver, SETTING_KEY_EQ_APPLY_BACK, 0, user)
 
             // Rotation-aware channel mapping and headphone suspend stay on;
             // the backup's legacy_mode flag is meaningless here because the
