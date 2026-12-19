@@ -13,10 +13,11 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.preference.Preference
+import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import java.text.Collator
 import java.util.concurrent.Executors
 
-class VisDisplayAppsFragment : VisDisplayPreferenceFragment() {
+class VisDisplayAppsFragment : SettingsBasePreferenceFragment() {
 
     private data class AppEntry(
         val packageName: String,

@@ -10,18 +10,20 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import androidx.appcompat.app.AlertDialog
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
+import com.android.settingslib.widget.MainSwitchPreference
+import com.android.settingslib.widget.SettingsBasePreferenceFragment
+import androidx.appcompat.app.AlertDialog
 
-class VisDisplaySettingsFragment : VisDisplayPreferenceFragment() {
+class VisDisplaySettingsFragment : SettingsBasePreferenceFragment() {
 
     private lateinit var store: VisDisplayStore
     private val hal = VisDisplayHalClient()
 
     private lateinit var statusPref: Preference
-    private lateinit var togglePref: SwitchPreferenceCompat
+    private lateinit var togglePref: MainSwitchPreference
     private lateinit var quickPresetPref: ListPreference
     private lateinit var gexModePref: ListPreference
     private lateinit var lutModePref: ListPreference
@@ -154,16 +156,14 @@ class VisDisplaySettingsFragment : VisDisplayPreferenceFragment() {
         val available = hal.isAvailable()
         val active = store.activePreset
         val error = store.lastError
+        val hasIssue = !available || !error.isNullOrEmpty()
 
-        statusPref.summary = when {
-            !available -> getString(R.string.visdisplay_status_unavailable)
-            !error.isNullOrEmpty() -> getString(R.string.visdisplay_status_error, error)
-            active == VisDisplayPreset.OFF -> getString(R.string.visdisplay_status_off)
-            else -> getString(
-                R.string.visdisplay_status_active,
-                getString(active.labelRes),
-                store.activeUsecaseId,
-            )
+        statusPref.isVisible = hasIssue
+        if (hasIssue) {
+            statusPref.summary = when {
+                !available -> getString(R.string.visdisplay_status_unavailable)
+                else -> getString(R.string.visdisplay_status_error, error)
+            }
         }
 
         togglePref.isEnabled = available

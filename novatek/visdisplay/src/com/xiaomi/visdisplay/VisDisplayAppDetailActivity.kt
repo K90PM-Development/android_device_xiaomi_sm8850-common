@@ -8,6 +8,7 @@ package com.xiaomi.visdisplay
 import android.os.Bundle
 import android.widget.Toast
 import androidx.preference.ListPreference
+import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 import com.android.settingslib.collapsingtoolbar.R as SettingsLibR
 
@@ -40,7 +41,7 @@ class VisDisplayAppDetailActivity : CollapsingToolbarBaseActivity() {
     }
 }
 
-class VisDisplayAppDetailFragment : VisDisplayPreferenceFragment() {
+class VisDisplayAppDetailFragment : SettingsBasePreferenceFragment() {
 
     private lateinit var store: VisDisplayStore
     private lateinit var packageNameArg: String

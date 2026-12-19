@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:title="@string/visdisplay_title">
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="visdisplay_toggle"
+        android:title="@string/visdisplay_toggle_title"
+        android:persistent="false" />
 
     <Preference
         android:key="visdisplay_status"
         android:title="@string/visdisplay_status_title"
         android:summary="@string/visdisplay_status_off"
-        android:selectable="false" />
-
-    <SwitchPreferenceCompat
-        android:key="visdisplay_toggle"
-        android:title="@string/visdisplay_toggle_title"
-        android:summary="@string/visdisplay_toggle_summary"
-        android:persistent="false" />
+        android:selectable="false"
+        app:isPreferenceVisible="false" />
 
     <ListPreference
         android:key="visdisplay_quick_preset"
@@ -76,7 +77,8 @@
 
     <Preference
         android:key="visdisplay_reset"
-        android:title="@string/visdisplay_reset_title" />
+        android:title="@string/visdisplay_reset_title"
+        android:summary="@string/visdisplay_reset_summary" />
 
     <com.android.settingslib.widget.FooterPreference
         android:title="@string/visdisplay_footer"
