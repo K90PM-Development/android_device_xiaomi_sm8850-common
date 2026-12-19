@@ -31,7 +31,7 @@
     <string name="visdisplay_reset_summary">Restore default modes and clear all app rules</string>
     <string name="visdisplay_reset_message">Reset all display enhancement options and app settings to their defaults?</string>
     <string name="visdisplay_reset_action">Reset</string>
-    <string name="visdisplay_footer">Smooth motion modes keep the screen at 120 Hz while active.</string>
+    <string name="visdisplay_footer">Display enhancement keeps the screen at 120 Hz while active to prevent flicker.</string>
 
     <string name="visdisplay_preset_off">Off</string>
     <string name="visdisplay_preset_video_hdr">Video HDR</string>

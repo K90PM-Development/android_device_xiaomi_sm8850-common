@@ -15,8 +15,8 @@ enum class VisDisplayPreset(
     val usesGameTuning: Boolean,
 ) {
     OFF("off", R.string.visdisplay_preset_off, false, null, false),
-    VIDEO_HDR("video_hdr", R.string.visdisplay_preset_video_hdr, true, null, false),
-    GAME_SR_HDR("game_sr_hdr", R.string.visdisplay_preset_game_sr_hdr, true, null, true),
+    VIDEO_HDR("video_hdr", R.string.visdisplay_preset_video_hdr, true, 120.0f, false),
+    GAME_SR_HDR("game_sr_hdr", R.string.visdisplay_preset_game_sr_hdr, true, 120.0f, true),
     GAME_MEMC_60("game_memc_60", R.string.visdisplay_preset_game_memc_60, true, 120.0f, false),
     GAME_FULL_60("game_full_60", R.string.visdisplay_preset_game_full_60, true, 120.0f, true);
 
