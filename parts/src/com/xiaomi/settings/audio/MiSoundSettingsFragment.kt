@@ -13,18 +13,19 @@ import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SeekBarPreference
 import androidx.preference.SwitchPreferenceCompat
+import androidx.preference.TwoStatePreference
+import com.android.settingslib.widget.SettingsBasePreferenceFragment
+import androidx.appcompat.app.AlertDialog
 import com.xiaomi.settings.R
 import java.util.Locale
 
 class MiSoundSettingsFragment :
-    PreferenceFragmentCompat(),
+    SettingsBasePreferenceFragment(),
     Preference.OnPreferenceChangeListener,
     EqBandEditDialog.Listener,
     GraphicEqDialog.Listener {
@@ -300,7 +301,7 @@ class MiSoundSettingsFragment :
     }
 
     private fun bindSwitch(key: String, default: Int) {
-        findPreference<SwitchPreferenceCompat>(key)?.apply {
+        findPreference<TwoStatePreference>(key)?.apply {
             isChecked = getSystemInt(key, default) == 1
             onPreferenceChangeListener = this@MiSoundSettingsFragment
         }

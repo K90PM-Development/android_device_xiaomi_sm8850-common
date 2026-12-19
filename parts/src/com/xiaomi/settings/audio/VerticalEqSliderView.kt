@@ -81,8 +81,8 @@ class VerticalEqSliderView @JvmOverloads constructor(
         val accentColor = resolveThemeColor(android.R.attr.colorAccent, 0xFF2196F3.toInt())
         val controlNormal = resolveThemeColor(android.R.attr.colorControlNormal, 0xFF888888.toInt())
 
-        trackPaint.color = withAlpha(controlNormal, 64)
-        zeroTickPaint.color = withAlpha(controlNormal, 140)
+        trackPaint.color = withAlpha(controlNormal, 90)
+        zeroTickPaint.color = withAlpha(controlNormal, 180)
         activePaint.color = accentColor
         thumbPaint.color = accentColor
         haloPaint.color = withAlpha(accentColor, 56)

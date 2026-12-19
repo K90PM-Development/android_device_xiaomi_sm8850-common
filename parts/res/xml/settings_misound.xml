@@ -7,11 +7,10 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:title="@string/misound_title">
 
-    <SwitchPreferenceCompat
+    <com.android.settingslib.widget.MainSwitchPreference
         android:key="misound_enabled"
         android:persistent="false"
         android:title="@string/misound_enabled_title"
-        android:summary="@string/misound_enabled_summary"
         android:defaultValue="true" />
 
     <PreferenceCategory

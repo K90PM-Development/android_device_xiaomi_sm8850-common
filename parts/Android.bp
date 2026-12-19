@@ -16,6 +16,7 @@ android_app {
         "androidx.appcompat_appcompat",
         "androidx.core_core",
         "androidx.preference_preference",
+        "com.google.android.material_material",
         "org.lineageos.settings.resources",
         "vendor.xiaomi.hw.touchfeature-V1-java",
     ],
