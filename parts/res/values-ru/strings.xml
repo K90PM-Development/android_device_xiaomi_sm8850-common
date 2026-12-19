@@ -88,14 +88,8 @@
     <string name="eq_bands_message">Предусилитель: %1$s дБ, активных полос: %2$d</string>
     <string name="eq_gain_value">%1$s дБ</string>
     <string name="eq_gain_seekbar_label">%1$s: %2$s</string>
-    <string name="eq_reset_title">Сбросить до плоской характеристики</string>
-    <string name="eq_reset_message">Сбросить этот профиль до плоской характеристики (0 дБ на всех полосах)?</string>
     <string name="eq_reset_ok">Сбросить</string>
     <string name="eq_reset_cancel">Отмена</string>
-    <string name="eq_reset_summary">Возвращает все полосы этого профиля к 0 дБ</string>
-    <string name="eq_reset_earpiece_title">Сбросить профиль верхнего динамика</string>
-    <string name="eq_reset_bottom_title">Сбросить профиль нижнего динамика</string>
-    <string name="eq_reset_back_title">Сбросить профиль заднего динамика (сабвуфера)</string>
 
     <!-- Per-output-device profiles (EarpieceEQ v0.21 route system) -->
     <string name="eq_output_title">Текущий выход</string>

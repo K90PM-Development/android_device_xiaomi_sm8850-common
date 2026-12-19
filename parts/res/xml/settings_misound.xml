@@ -206,21 +206,6 @@
             android:summary="@string/eq_auto_suspend_summary"
             android:defaultValue="true" />
 
-        <Preference
-            android:key="misound_eq_reset_earpiece"
-            android:title="@string/eq_reset_earpiece_title"
-            android:summary="@string/eq_reset_summary" />
-
-        <Preference
-            android:key="misound_eq_reset_bottom"
-            android:title="@string/eq_reset_bottom_title"
-            android:summary="@string/eq_reset_summary" />
-
-        <Preference
-            android:key="misound_eq_reset_back"
-            android:title="@string/eq_reset_back_title"
-            android:summary="@string/eq_reset_summary" />
-
     </PreferenceCategory>
 
 </PreferenceScreen>

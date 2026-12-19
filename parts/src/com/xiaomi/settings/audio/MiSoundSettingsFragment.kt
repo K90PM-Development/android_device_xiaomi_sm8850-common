@@ -75,9 +75,6 @@ class MiSoundSettingsFragment :
         private const val EQ_EDIT_EARPIECE_KEY = "misound_eq_edit_earpiece"
         private const val EQ_EDIT_BOTTOM_KEY = "misound_eq_edit_bottom"
         private const val EQ_EDIT_BACK_KEY = "misound_eq_edit_back"
-        private const val EQ_RESET_EARPIECE_KEY = "misound_eq_reset_earpiece"
-        private const val EQ_RESET_BOTTOM_KEY = "misound_eq_reset_bottom"
-        private const val EQ_RESET_BACK_KEY = "misound_eq_reset_back"
         private const val EQ_OUTPUT_KEY = "misound_eq_output"
         private const val EQ_FORGET_OUTPUT_KEY = "misound_eq_forget_output"
     }
@@ -149,24 +146,6 @@ class MiSoundSettingsFragment :
             summary = eqSummary(2)
             onPreferenceClickListener = Preference.OnPreferenceClickListener {
                 showEqEditor(2)
-                true
-            }
-        }
-        findPreference<Preference>(EQ_RESET_EARPIECE_KEY)?.apply {
-            onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                confirmEqReset(0)
-                true
-            }
-        }
-        findPreference<Preference>(EQ_RESET_BOTTOM_KEY)?.apply {
-            onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                confirmEqReset(1)
-                true
-            }
-        }
-        findPreference<Preference>(EQ_RESET_BACK_KEY)?.apply {
-            onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                confirmEqReset(2)
                 true
             }
         }
@@ -244,10 +223,6 @@ class MiSoundSettingsFragment :
             isVisible = backVisible
             isEnabled = backEnabled
         }
-        findPreference<Preference>(EQ_RESET_BACK_KEY)?.apply {
-            isVisible = backVisible
-            isEnabled = backEnabled
-        }
     }
 
     private fun refreshOutputState() {
@@ -293,7 +268,6 @@ class MiSoundSettingsFragment :
             EQ_APPLY_EAR_KEY, EQ_APPLY_BOTTOM_KEY,
             EQ_EDIT_EARPIECE_KEY, EQ_EDIT_BOTTOM_KEY,
             EQ_AUTO_SUSPEND_KEY,
-            EQ_RESET_EARPIECE_KEY, EQ_RESET_BOTTOM_KEY,
         )) {
             findPreference<Preference>(key)?.apply {
                 isVisible = eqEnabled
@@ -462,17 +436,6 @@ class MiSoundSettingsFragment :
         val dialog = EqBandEditDialog.newInstance(spk, s.preampOf(spk), s.gainsOf(spk))
         dialog.setTargetFragment(this, 0)
         dialog.show(parentFragmentManager, "eq_edit_$spk")
-    }
-
-    private fun confirmEqReset(spk: Int) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.eq_reset_title)
-            .setMessage(R.string.eq_reset_message)
-            .setPositiveButton(R.string.eq_reset_ok) { _, _ ->
-                onEqProfileCommitted(spk, 0f, FloatArray(EqBands.DEFAULT_COUNT))
-            }
-            .setNegativeButton(R.string.eq_reset_cancel, null)
-            .show()
     }
 
     override fun onEqProfileLiveUpdate(speaker: Int, preamp: Float, gains: FloatArray) {

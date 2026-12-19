@@ -88,14 +88,8 @@
     <string name="eq_bands_message">%1$s dB preamp, %2$d active bands</string>
     <string name="eq_gain_value">%1$s dB</string>
     <string name="eq_gain_seekbar_label">%1$s: %2$s</string>
-    <string name="eq_reset_title">Reset to flat</string>
-    <string name="eq_reset_message">Reset this profile to flat (0 dB everywhere)?</string>
     <string name="eq_reset_ok">Reset</string>
     <string name="eq_reset_cancel">Cancel</string>
-    <string name="eq_reset_summary">Set every band of this profile back to 0 dB</string>
-    <string name="eq_reset_earpiece_title">Reset top speaker profile</string>
-    <string name="eq_reset_bottom_title">Reset bottom speaker profile</string>
-    <string name="eq_reset_back_title">Reset back speaker (subwoofer) profile</string>
 
     <!-- Per-output-device profiles (EarpieceEQ v0.21 route system) -->
     <string name="eq_output_title">Current output</string>
