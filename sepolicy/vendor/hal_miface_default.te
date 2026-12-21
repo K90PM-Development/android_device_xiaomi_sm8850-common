@@ -26,6 +26,10 @@ allow hal_miface_default vendor_dmabuf_qseecom_ta_heap_device:chr_file r_file_pe
 allow hal_miface_default vendor_membuf_dev:chr_file r_file_perms;
 allow hal_miface_default self:qipcrtr_socket create_socket_perms_no_ioctl;
 
+# Connect to HLOS Mink for the trusted VM wake lock used by secure camera.
+unix_socket_connect(hal_miface_default, vendor_hlos_minkd_opener, vendor_hlosminkdaemon)
+allow vendor_hlosminkdaemon hal_miface_default:fd use;
+
 allow hal_miface_default face_vendor_data_file:dir create_dir_perms;
 allow hal_miface_default face_vendor_data_file:file create_file_perms;
 
