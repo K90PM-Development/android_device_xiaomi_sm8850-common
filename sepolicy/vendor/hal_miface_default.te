@@ -7,6 +7,9 @@ init_daemon_domain(hal_miface_default)
 type hal_miface_service, hal_service_type, service_manager_type;
 add_service(hal_miface_default, hal_miface_service)
 
+# MiFace uses MIEV to keep the trusted VM awake during enrollment.
+allow hal_miface_default vendor_miev_device:chr_file rw_file_perms;
+
 binder_call(hal_miface_default, cameraserver)
 allow hal_miface_default cameraserver:fd use;
 allow hal_miface_default fwk_camera_service:service_manager find;
