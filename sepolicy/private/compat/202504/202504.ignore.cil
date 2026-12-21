@@ -13,4 +13,5 @@
     novatek_dualdpu_prop
     hal_visdisplaysrv_default
     hal_visdisplaysrv_default_exec
-    hal_visdisplaysrv_service))
+    hal_visdisplaysrv_service
+    sensors_torch_prop))
