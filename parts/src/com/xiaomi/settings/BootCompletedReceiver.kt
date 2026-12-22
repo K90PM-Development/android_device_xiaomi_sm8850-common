@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
+import com.xiaomi.settings.battery.BypassChargingUtils
 import com.xiaomi.settings.battery.ChargingThermalUtils
 import com.xiaomi.settings.esim.EsimSettingsActivity
 import com.xiaomi.settings.esim.EsimSlotController
@@ -55,6 +56,8 @@ class BootCompletedReceiver : BroadcastReceiver() {
         TouchReportRateService.startService(context)
         // Charging thermal cutoff
         ChargingThermalUtils.restore(context)
+        // Clear any stale bypass charging vote on boot
+        BypassChargingUtils.disableIfActive("boot")
     }
 
     companion object {

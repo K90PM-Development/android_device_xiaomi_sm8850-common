@@ -36,6 +36,30 @@
             android:name=".touch.TouchReportRateService">
         </service>
 
+        <receiver
+            android:name=".battery.BypassChargingReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.POWER_CONNECTED" />
+                <action android:name="android.intent.action.POWER_DISCONNECTED" />
+                <action android:name="android.intent.action.BATTERY_LOW" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".battery.BypassChargingTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_bypass_charging"
+            android:label="@string/bypass_charging_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
         <activity
             android:name=".touch.TouchSettingsActivity"
             android:configChanges="orientation|screenSize"
