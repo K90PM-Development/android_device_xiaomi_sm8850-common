@@ -679,12 +679,12 @@ internal class MiSoundController private constructor(
         }
 
         // Disable inactive engine before enabling MiSound.
-        if (dolby != null) {
-            if (!dolby.hasControl()) {
-                throw ControlLostException("DolbyAudioEffect does not own control")
-            }
-            if (expectedDolbyEnabled != false) {
+        // Skip cleanup if Dolby lost control so MiSound isn't blocked by the inactive engine.
+        if (dolby != null && expectedDolbyEnabled != false) {
+            if (runCatching { dolby.hasControl() }.getOrDefault(false)) {
                 disableDolbyHandle(dolby)
+            } else {
+                Log.w(TAG, "Skipping Dolby disable: handle does not own control")
             }
         }
 
