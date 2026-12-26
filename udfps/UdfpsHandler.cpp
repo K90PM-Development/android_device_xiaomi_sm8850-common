@@ -34,7 +34,11 @@ class XiaomiSM8850UdfpsHandler : public UdfpsHandler {
 
     void onAcquired(int32_t result, int32_t vendorCode) {
         LOG(INFO) << __func__ << " result: " << result << " vendorCode: " << vendorCode;
-        if (static_cast<AcquiredInfo>(result) != AcquiredInfo::VENDOR || vendorCode == 44) {
+        auto acquiredInfo = static_cast<AcquiredInfo>(result);
+        if (acquiredInfo == AcquiredInfo::START) {
+            return;
+        }
+        if (acquiredInfo != AcquiredInfo::VENDOR || vendorCode == 44) {
             /*
              * vendorCode = 44 fingerprint scan failed
              */
@@ -51,8 +55,8 @@ class XiaomiSM8850UdfpsHandler : public UdfpsHandler {
     fingerprint_device_t* mDevice = nullptr;
 
     void setFingerDown(bool pressed) {
-        if (!mDevice) {
-            LOG(ERROR) << __func__ << ": mDevice is null";
+        if (!mDevice || !mDevice->extCmd) {
+            LOG(ERROR) << __func__ << ": mDevice or extCmd is null";
             return;
         }
         mDevice->extCmd(mDevice, COMMAND_FOD_PRESS_STATUS,
