@@ -17,6 +17,9 @@ persist.vendor.XDRVersion u:object_r:vendor_camera_xdrversion_prop:s0
 vendor.camera.sensor.   u:object_r:vendor_camera_sensor_prop:s0
 vendor.camera.dsac.supported u:object_r:vendor_camera_prop:s0
 
+# Dumpstate
+vendor.dumpstate.       u:object_r:vendor_dumpstate_prop:s0
+
 # Displayfeature
 persist.vendor.dc_backlight.enable u:object_r:vendor_displayfeature_prop:s0
 persist.vendor.dc_backlight.threshold u:object_r:vendor_displayfeature_prop:s0

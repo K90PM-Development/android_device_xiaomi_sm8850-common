@@ -1,0 +1,3 @@
+allow thermalscene_app vendor_sysfs_xm_power:dir search;
+allow thermalscene_app vendor_sysfs_xm_power:lnk_file read;
+allow thermalscene_app vendor_sysfs_xm_power:file r_file_perms;
