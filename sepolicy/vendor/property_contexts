@@ -139,8 +139,6 @@ ro.vendor.media.video.style.support u:object_r:vendor_displayfeature_prop:s0
 ro.vendor.mi_sf. u:object_r:vendor_displayfeature_prop:s0
 ro.vendor.mi_sf.idle_disable_add_gray.enable u:object_r:vendor_displayfeature_prop:s0
 ro.vendor.mi_sf.idle_disable_add_gray.level u:object_r:vendor_displayfeature_prop:s0
-ro.vendor.mtk.pq.aidl u:object_r:vendor_displayfeature_prop:s0
-ro.vendor.mtk.pq.odm u:object_r:vendor_displayfeature_prop:s0
 ro.vendor.need.check.cup.hbm.coverlayer.enable u:object_r:vendor_displayfeature_prop:s0
 ro.vendor.pcc.dc.enable u:object_r:vendor_displayfeature_prop:s0
 ro.vendor.pq.disp_game_HDR_support u:object_r:vendor_displayfeature_prop:s0

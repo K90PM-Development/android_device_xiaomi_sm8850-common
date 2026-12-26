@@ -150,7 +150,6 @@
 /data/vendor/misc/sla(/.*)? u:object_r:sla_data_file:s0
 /dev/socket/slad u:object_r:slad_socket:s0
 /vendor/bin/slad u:object_r:slad_exec:s0
-/vendor/bin/hw/vendor\.qti\.sla\.service\@2\.0-service u:object_r:hal_slaaidlservice_default_exec:s0
 
 # SSR
 /sys/devices/platform/soc/188101c\.remoteproc-spss/remoteproc/remoteproc[0-9]+/coredump u:object_r:vendor_sysfs_ssr_toggle:s0
@@ -179,9 +178,6 @@
 /data/vendor/touch_state(/.*)? u:object_r:vendor_data_touchreport_file:s0
 /data/vendor/touch(/.*)? u:object_r:vendor_data_touchreport_file:s0
 /dev/xiaomi-touch u:object_r:touchfeature_device:s0
-
-# UWB
-/(odm|vendor|system/vendor)/bin/hw/android\.hardware\.uwb@service-qti u:object_r:hal_uwb_default_exec:s0
 
 # WLAN
 /data/vendor/mac_addr(/.*)? u:object_r:vendor_mac_vendor_data_file:s0
