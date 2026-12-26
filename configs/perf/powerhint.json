@@ -127,7 +127,7 @@
       "Name": "procSysWaltCluster0SchedBackgroundUpdownmigrate",
       "Path": "/proc/sys/walt/cluster0/sched_background_updownmigrate",
       "Values": [
-        "95\t85",
+        "95 85",
         "35 10"
       ],
       "DefaultIndex": 0,
@@ -137,7 +137,7 @@
       "Name": "procSysWaltCluster0SchedForegroundUpdownmigrate",
       "Path": "/proc/sys/walt/cluster0/sched_foreground_updownmigrate",
       "Values": [
-        "95\t85",
+        "95 85",
         "35 10"
       ],
       "DefaultIndex": 0,
@@ -147,7 +147,7 @@
       "Name": "procSysWaltCluster0SchedOtherCgroupUpdownmigrate",
       "Path": "/proc/sys/walt/cluster0/sched_other_cgroup_updownmigrate",
       "Values": [
-        "95\t85",
+        "95 85",
         "35 10",
         "80 70"
       ],
@@ -158,19 +158,8 @@
       "Name": "procSysWaltCluster0SchedTopappUpdownmigrate",
       "Path": "/proc/sys/walt/cluster0/sched_topapp_updownmigrate",
       "Values": [
-        "95\t85",
+        "95 85",
         "35 10"
-      ],
-      "DefaultIndex": 0,
-      "ResetOnInit": true
-    },
-    {
-      "Name": "sysKernelMsmPerformanceParametersCpuMaxFreq",
-      "Path": "/sys/kernel/msm_performance/parameters/cpu_max_freq",
-      "Values": [
-        "0:9999999 1:9999999 2:9999999 3:9999999 4:9999999 5:9999999 6:9999999 7:9999999",
-        "0:2745600 1:2745600 2:2745600 3:2745600 4:2745600 5:2745600 6:3974400 7:3974400",
-        "0:3628800 1:3628800 2:3628800 3:3628800 4:3628800 5:3628800 6:4396800 7:4396800"
       ],
       "DefaultIndex": 0,
       "ResetOnInit": true
@@ -261,7 +250,7 @@
       "Name": "procSysWaltCluster0SmartFreqIpcFreqLevels",
       "Path": "/proc/sys/walt/cluster0/smart_freq/ipc_freq_levels",
       "Values": [
-        "2400000\t2400000\t2700000\t3000000\t2147483647",
+        "2400000 2400000 2700000 3000000 2147483647",
         "3302400 3302400 2147483647 2147483647 2147483647"
       ],
       "DefaultIndex": 0,
@@ -271,7 +260,7 @@
       "Name": "procSysWaltCluster1SmartFreqIpcFreqLevels",
       "Path": "/proc/sys/walt/cluster1/smart_freq/ipc_freq_levels",
       "Values": [
-        "3513600\t3800000\t4100000\t4200000\t2147483647",
+        "3513600 3800000 4100000 4200000 2147483647",
         "4070400 4070400 4185600 4300800 2147483647"
       ],
       "DefaultIndex": 0,
@@ -527,16 +516,6 @@
         "1"
       ],
       "HoldFd": true
-    },
-    {
-      "Name": "sysClassKgslKgsl3d0MaxPwrlevel",
-      "Path": "/sys/class/kgsl/kgsl-3d0/max_pwrlevel",
-      "Values": [
-        "0",
-        "4"
-      ],
-      "DefaultIndex": 0,
-      "ResetOnInit": true
     },
     {
       "Name": "sysClassKgslKgsl3d0MinClockMhz",
@@ -1200,8 +1179,8 @@
     },
     {
       "PowerHint": "CAMERA_LAUNCH",
-      "Node": "sysClassKgslKgsl3d0MaxPwrlevel",
-      "Value": "4",
+      "Node": "sysClassKgslKgsl3d0MinClockMhz",
+      "Value": "342",
       "Duration": 1000
     },
     {
