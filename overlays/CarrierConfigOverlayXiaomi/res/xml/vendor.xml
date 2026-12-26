@@ -111,10 +111,10 @@
             <item value="type" />
             <item value="supl,mms" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <boolean name="config_show_orig_dial_string_for_cdma" value="true" />
         <boolean name="ignore_data_enabled_changed_for_video_calls" value="true" />
         <boolean name="config_hide_vt_callforward_option" value="true" />
@@ -1715,10 +1715,10 @@
             <item value="type" />
             <item value="supl,mms" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <string-array name="carrier_metered_apn_types_strings" num="3">
             <item value="default" />
             <item value="dun" />
@@ -1735,10 +1735,10 @@
             <item value="type" />
             <item value="supl,mms" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <string-array name="carrier_metered_apn_types_strings" num="3">
             <item value="default" />
             <item value="dun" />
@@ -1772,10 +1772,10 @@
             <item value="type" />
             <item value="fota,ims" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <string-array name="carrier_metered_apn_types_strings" num="4">
             <item value="default" />
             <item value="dun" />
@@ -1844,10 +1844,10 @@
             <item value="type" />
             <item value="supl,ims" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <boolean name="ignore_data_enabled_changed_for_video_calls" value="true" />
         <boolean name="config_hide_vt_callforward_option" value="true" />
         <boolean name="carrier_parse_number_on_forward_call_bool" value="true" />
@@ -1901,10 +1901,10 @@
             <item value="type" />
             <item value="fota,ims" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <string-array name="carrier_metered_apn_types_strings" num="4">
             <item value="default" />
             <item value="dun" />
@@ -1965,10 +1965,10 @@
             <item value="type" />
             <item value="supl,mms" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <boolean name="config_show_orig_dial_string_for_cdma" value="true" />
         <boolean name="ignore_data_enabled_changed_for_video_calls" value="true" />
         <boolean name="config_hide_vt_callforward_option" value="true" />
@@ -2023,10 +2023,10 @@
             <item value="type" />
             <item value="fota,ims" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <string-array name="carrier_metered_apn_types_strings" num="4">
             <item value="default" />
             <item value="dun" />
@@ -2079,10 +2079,10 @@
         <boolean name="carrier_vt_available_bool" value="true" />
         <boolean name="carrier_wfc_ims_available_bool" value="true" />
         <boolean name="allow_emergency_numbers_in_call_log_bool" value="true" />
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <boolean name="ignore_data_enabled_changed_for_video_calls" value="true" />
         <boolean name="config_hide_vt_callforward_option" value="true" />
         <boolean name="ignore_reset_ut_capability_bool" value="true" />
@@ -2120,10 +2120,10 @@
         <boolean name="config_spn_override_enabled" value="true" />
         <boolean name="allow_emergency_numbers_in_call_log_bool" value="true" />
         <boolean name="show_4g_for_lte_data_icon_bool" value="true" />
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <boolean name="ignore_data_enabled_changed_for_video_calls" value="true" />
         <boolean name="config_hide_vt_callforward_option" value="true" />
         <boolean name="carrier_parse_number_on_forward_call_bool" value="true" />
@@ -2174,10 +2174,10 @@
             <item value="type" />
             <item value="fota,ims" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <string-array name="carrier_metered_apn_types_strings" num="4">
             <item value="default" />
             <item value="dun" />
@@ -2250,10 +2250,10 @@
             <item value="type" />
             <item value="fota,ims" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <string-array name="carrier_metered_apn_types_strings" num="4">
             <item value="default" />
             <item value="dun" />
@@ -2316,10 +2316,10 @@
         <boolean name="carrier_wfc_ims_available_bool" value="true" />
         <boolean name="allow_emergency_numbers_in_call_log_bool" value="true" />
         <boolean name="show_4g_for_lte_data_icon_bool" value="true" />
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <boolean name="ignore_data_enabled_changed_for_video_calls" value="true" />
         <boolean name="config_hide_vt_callforward_option" value="true" />
         <boolean name="carrier_parse_number_on_forward_call_bool" value="true" />
@@ -2351,10 +2351,10 @@
         <boolean name="allow_emergency_numbers_in_call_log_bool" value="true" />
         <boolean name="config_hide_vt_callforward_option" value="true" />
         <boolean name="show_4g_for_lte_data_icon_bool" value="true" />
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
     </carrier_config>
     <carrier_config mcc="460" mnc="11">
         <boolean name="carrier_volte_available_bool" value="true" />
@@ -2369,10 +2369,10 @@
             <item value="type" />
             <item value="supl,mms" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <boolean name="ignore_data_enabled_changed_for_video_calls" value="true" />
         <boolean name="config_hide_vt_callforward_option" value="true" />
         <string-array name="carrier_metered_apn_types_strings" num="3">
@@ -2420,10 +2420,10 @@
             <item value="type" />
             <item value="supl,mms" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <boolean name="ignore_data_enabled_changed_for_video_calls" value="true" />
         <boolean name="config_hide_vt_callforward_option" value="true" />
         <boolean name="ignore_reset_ut_capability_bool" value="true" />
@@ -2472,10 +2472,10 @@
             <item value="type" />
             <item value="fota,ims" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <string-array name="carrier_metered_apn_types_strings" num="4">
             <item value="default" />
             <item value="dun" />
@@ -2543,10 +2543,10 @@
             <item value="type" />
             <item value="fota,ims" />
         </string-array>
-        <map name="apn_default_values_strings_array">
+        <pbundle_as_map name="apn_default_values_strings_array">
             <string name="protocol">IPV4V6</string>
             <string name="roaming_protocol">IPV4V6</string>
-        </map>
+        </pbundle_as_map>
         <string-array name="carrier_metered_apn_types_strings" num="4">
             <item value="default" />
             <item value="dun" />
