@@ -299,8 +299,6 @@ on post-fs-data
     chown root system /sys/module/metis/parameters/del_bclus_affinity_uidlist
     chown root system /sys/module/metis/parameters/reset_clus_affinity_uidlist
 
-    chmod 0666 /dev/metis
-    restorecon /dev/metis
     chmod 0666 /sys/module/metis/parameters/mi_viptask
     restorecon /sys/module/metis/parameters/mi_viptask
     chmod 0666 /sys/module/metis/parameters/mi_viptask_balance
@@ -438,8 +436,6 @@ on post-fs-data
     setprop vendor.qti.qcc.oper.mode 4
 
     # thermal add
-    chmod 0666 /sys/class/thermal/thermal_message/boost
-    restorecon /sys/class/thermal/thermal_message/boost
     mkdir /data/vendor/thermal 0771 root system
     mkdir /data/vendor/thermal/config 0771 root system
 
