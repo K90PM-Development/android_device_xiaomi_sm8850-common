@@ -73,6 +73,14 @@ class ThermalSceneService : Service() {
         }
     }
 
+    private val userUnlockedReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            sceneCache.clear()
+            cameraPackages = null
+            scheduleApply(0L)
+        }
+    }
+
     private val modeListener = AudioManager.OnModeChangedListener { mode ->
         handler.post {
             audioMode = mode
@@ -128,6 +136,13 @@ class ThermalSceneService : Service() {
             addDataScheme("package")
         }
         registerReceiver(packageReceiver, packageFilter, null, handler, RECEIVER_NOT_EXPORTED)
+        registerReceiver(
+            userUnlockedReceiver,
+            IntentFilter(Intent.ACTION_USER_UNLOCKED),
+            null,
+            handler,
+            RECEIVER_NOT_EXPORTED,
+        )
 
         audio.addOnModeChangedListener({ it.run() }, modeListener)
         try {
@@ -146,6 +161,7 @@ class ThermalSceneService : Service() {
         handler.removeCallbacks(applyRunnable)
         unregisterReceiver(stateReceiver)
         unregisterReceiver(packageReceiver)
+        unregisterReceiver(userUnlockedReceiver)
         audio.removeOnModeChangedListener(modeListener)
         try {
             ActivityTaskManager.getService().unregisterTaskStackListener(taskListener)
@@ -177,7 +193,7 @@ class ThermalSceneService : Service() {
             AudioManager.MODE_IN_COMMUNICATION,
             AudioManager.MODE_COMMUNICATION_REDIRECT -> return Scene.VIDEOCHAT
         }
-        if (!screenOn) return if (charging) Scene.CHARGE else Scene.NORMAL
+        if (!screenOn) return if (charging && !isBypassChargingActive()) Scene.CHARGE else Scene.NORMAL
         val pkg = topPackage ?: return Scene.NORMAL
         return sceneCache.getOrPut(pkg) { sceneForPackage(pkg) }
     }
@@ -222,13 +238,30 @@ class ThermalSceneService : Service() {
         } catch (e: IOException) {
             Log.e(TAG, "Failed to write $SCONFIG=$value", e)
             false
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Permission denied writing $SCONFIG=$value", e)
+            false
         }
+    }
+
+    private fun isBypassChargingActive(): Boolean = try {
+        val node = if (BYPASS_PRIMARY.exists()) BYPASS_PRIMARY else BYPASS_FALLBACK
+        node.exists() && node.canRead() && node.readText().lineSequence().any {
+            it.trim().endsWith(BYPASS_ACTIVE_MARKER)
+        }
+    } catch (e: IOException) {
+        false
+    } catch (e: SecurityException) {
+        false
     }
 
     companion object {
         private const val TAG = "ThermalScene"
         private const val APP_DEBOUNCE_MS = 1000L
+        private const val BYPASS_ACTIVE_MARKER = "eff_client:bypass 0"
         private val SCONFIG = File("/sys/devices/virtual/thermal/thermal_message/sconfig")
+        private val BYPASS_PRIMARY = File("/sys/class/xm_power/charger/charge_interface/charge_enable")
+        private val BYPASS_FALLBACK = File("/sys/devices/platform/soc/soc:mca_charge_interface/charge_enable")
 
         fun start(context: Context) {
             context.startServiceAsUser(Intent(context, ThermalSceneService::class.java),
