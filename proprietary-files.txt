@@ -1233,6 +1233,7 @@ vendor/lib64/libFlacSwDec.so
 vendor/lib64/libdsd2pcm.so
 
 # OZO Audio
+odm/etc/ozosdk.license
 vendor/bin/hw/vendor.ozoaudio.notify@1.0-service
 vendor/etc/init/ozonotify-1.0-service.rc
 vendor/etc/vintf/manifest/ozonotify-1.0.xml
