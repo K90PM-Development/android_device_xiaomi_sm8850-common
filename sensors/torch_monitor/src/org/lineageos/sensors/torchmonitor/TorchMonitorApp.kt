@@ -34,9 +34,9 @@ class TorchMonitorApp : Application() {
         }
 
         override fun onTorchModeUnavailable(cameraId: String) {
-            if (!isRearFlashCamera(cameraId)) return
-            suppressedIds.add(cameraId)
-            updateProperty()
+            if (suppressedIds.remove(cameraId)) {
+                updateProperty()
+            }
         }
     }
 
