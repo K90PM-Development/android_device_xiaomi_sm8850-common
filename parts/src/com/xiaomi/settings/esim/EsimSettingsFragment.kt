@@ -10,12 +10,15 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.telephony.TelephonyManager
 import android.widget.Toast
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import com.xiaomi.settings.R
+import java.lang.ref.WeakReference
 import java.util.concurrent.Executors
 
 class EsimSettingsFragment : SettingsBasePreferenceFragment(),
@@ -23,6 +26,7 @@ class EsimSettingsFragment : SettingsBasePreferenceFragment(),
     private lateinit var controller: EsimSlotController
     private lateinit var toggle: SwitchPreferenceCompat
     private var switching = false
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val executor = Executors.newSingleThreadExecutor()
     private val slotStatusReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -45,7 +49,7 @@ class EsimSettingsFragment : SettingsBasePreferenceFragment(),
         requireContext().registerReceiver(
             slotStatusReceiver,
             IntentFilter(TelephonyManager.ACTION_SIM_SLOT_STATUS_CHANGED),
-            Context.RECEIVER_EXPORTED,
+            Context.RECEIVER_NOT_EXPORTED,
         )
     }
 
@@ -65,39 +69,56 @@ class EsimSettingsFragment : SettingsBasePreferenceFragment(),
     }
 
     private fun refresh() {
-        val available = controller.getSwitchableSlot() >= 0
-        toggle.isEnabled = available && !switching
-        toggle.isChecked = available && controller.isEsimEnabled()
-        toggle.setSummary(if (available) R.string.esim_enable_summary
-                          else R.string.esim_unavailable_summary)
+        val fragRef = WeakReference(this)
+        executor.execute {
+            val available = controller.getSwitchableSlot() >= 0
+            val enabled = available && controller.isEsimEnabled()
+            mainHandler.post {
+                val frag = fragRef.get() ?: return@post
+                if (!frag.isAdded) return@post
+                frag.toggle.isEnabled = available && !frag.switching
+                frag.toggle.isChecked = enabled
+                frag.toggle.setSummary(
+                    if (available) R.string.esim_enable_summary
+                    else R.string.esim_unavailable_summary
+                )
+            }
+        }
     }
 
     override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
         if (switching) return false
         val enabled = newValue as? Boolean ?: return false
-        if (!enabled && controller.hasActiveEsimProfile()) {
-            AlertDialog.Builder(requireContext())
-                .setTitle(R.string.esim_in_use_title)
-                .setMessage(R.string.esim_in_use_message)
-                .setPositiveButton(android.R.string.ok, null)
-                .show()
-            return false
-        }
         switching = true
         toggle.isEnabled = false
         val appContext = requireContext().applicationContext
-        val host = requireActivity()
+        val fragRef = WeakReference(this)
         executor.execute {
+            if (!enabled && controller.hasActiveEsimProfile()) {
+                mainHandler.post {
+                    val frag = fragRef.get() ?: return@post
+                    frag.switching = false
+                    if (!frag.isAdded) return@post
+                    frag.toggle.isEnabled = true
+                    AlertDialog.Builder(frag.requireContext())
+                        .setTitle(R.string.esim_in_use_title)
+                        .setMessage(R.string.esim_in_use_message)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
+                return@execute
+            }
             val ok = controller.setEsimEnabled(enabled)
-            host.runOnUiThread {
-                switching = false
-                if (isAdded) {
+            mainHandler.post {
+                val frag = fragRef.get() ?: return@post
+                frag.switching = false
+                if (frag.isAdded) {
                     if (ok) {
-                        toggle.isEnabled = true
-                        toggle.isChecked = enabled
+                        frag.toggle.isEnabled = true
+                        frag.toggle.isChecked = enabled
                     } else {
                         Toast.makeText(appContext, R.string.esim_switch_failed, Toast.LENGTH_LONG).show()
-                        refresh()
+                        frag.refresh()
                     }
                 }
             }

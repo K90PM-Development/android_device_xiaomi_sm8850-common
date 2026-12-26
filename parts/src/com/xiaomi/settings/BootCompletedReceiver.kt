@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
+import java.util.concurrent.Executors
 import com.xiaomi.settings.battery.BypassChargingUtils
 import com.xiaomi.settings.battery.ChargingThermalUtils
 import com.xiaomi.settings.esim.EsimSettingsActivity
@@ -28,13 +29,25 @@ class BootCompletedReceiver : BroadcastReceiver() {
     }
 
     private fun onBootCompleted(context: Context) {
-        val hasEuicc =
-            context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_EUICC) &&
-                (context.resources
-                    .getIntArray(com.android.internal.R.array.non_removable_euicc_slots)
-                    .isNotEmpty() || EsimSlotController(context).getSwitchableSlot() >= 0)
-        Log.i(TAG, "eSIM supported: $hasEuicc")
-        setComponentEnabled(context, EsimSettingsActivity::class.java.name, hasEuicc)
+        val pending = goAsync()
+        val appContext = context.applicationContext
+        val executor = Executors.newSingleThreadExecutor()
+        executor.execute {
+            try {
+                val hasEuicc =
+                    appContext.packageManager.hasSystemFeature(
+                        PackageManager.FEATURE_TELEPHONY_EUICC
+                    ) &&
+                        (appContext.resources
+                            .getIntArray(com.android.internal.R.array.non_removable_euicc_slots)
+                            .isNotEmpty() || EsimSlotController(appContext).getSwitchableSlot() >= 0)
+                Log.i(TAG, "eSIM supported: $hasEuicc")
+                setComponentEnabled(appContext, EsimSettingsActivity::class.java.name, hasEuicc)
+            } finally {
+                pending.finish()
+                executor.shutdown()
+            }
+        }
     }
 
     private fun setComponentEnabled(context: Context, component: String, enabled: Boolean) {

@@ -39,9 +39,13 @@ class EsimSlotController(context: Context) {
 
     fun isEsimEnabled(): Boolean {
         return try {
-            val slot = getSwitchableSlot()
-            if (slot < 0) return false
-            telephonyManager?.uiccSlotsInfo?.getOrNull(slot)?.simType == TelephonyManager.SIM_TYPE_EMBEDDED
+            val slots = telephonyManager?.uiccSlotsInfo ?: return false
+            val slot = slots.firstOrNull { s ->
+                s != null &&
+                    s.supportedSimTypes.contains(TelephonyManager.SIM_TYPE_PHYSICAL) &&
+                    s.supportedSimTypes.contains(TelephonyManager.SIM_TYPE_EMBEDDED)
+            } ?: return false
+            slot.simType == TelephonyManager.SIM_TYPE_EMBEDDED
         } catch (e: RuntimeException) {
             Log.w(TAG, "SIM slot state unavailable", e)
             false
