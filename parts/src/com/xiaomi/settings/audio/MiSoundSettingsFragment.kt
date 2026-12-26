@@ -78,6 +78,7 @@ class MiSoundSettingsFragment :
         private const val EQ_EDIT_BACK_KEY = "misound_eq_edit_back"
         private const val EQ_OUTPUT_KEY = "misound_eq_output"
         private const val EQ_FORGET_OUTPUT_KEY = "misound_eq_forget_output"
+        private const val STATE_PRE_EDIT_PRESET = "state_pre_edit_preset"
     }
 
     private val eqSettings get() = EqSettings.active(requireContext().contentResolver)
@@ -85,6 +86,7 @@ class MiSoundSettingsFragment :
 
     private val routeObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
+            if (!isAdded) return
             refreshOutputState()
         }
     }
@@ -157,17 +159,32 @@ class MiSoundSettingsFragment :
             }
         }
 
+        preEditPreset = savedInstanceState?.getInt(STATE_PRE_EDIT_PRESET, 0) ?: 0
         refreshEngineVisibility()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_PRE_EDIT_PRESET, preEditPreset)
     }
 
     override fun onStart() {
         super.onStart()
-        requireContext().contentResolver.registerContentObserver(
-            Settings.System.getUriFor(RouteProfilesUi.KEY_ROUTE_ACTIVE),
-            false,
-            routeObserver,
-            UserHandle.USER_CURRENT,
-        )
+        val resolver = requireContext().contentResolver
+        for (key in listOf(
+            RouteProfilesUi.KEY_ROUTE_ACTIVE,
+            RouteProfilesUi.KEY_ROUTE_EXTERNAL,
+            RouteProfilesUi.KEY_ROUTE_KNOWN,
+            RouteProfilesUi.KEY_ROUTE_NAME,
+            RouteProfilesUi.KEY_ROUTE_WEAK,
+        )) {
+            resolver.registerContentObserver(
+                Settings.System.getUriFor(key),
+                false,
+                routeObserver,
+                UserHandle.USER_CURRENT,
+            )
+        }
     }
 
     override fun onResume() {
@@ -265,17 +282,23 @@ class MiSoundSettingsFragment :
             isEnabled = !external && childrenEnabled
         }
         for (key in listOf(
-            EQ_OUTPUT_KEY,
             EQ_APPLY_EAR_KEY, EQ_APPLY_BOTTOM_KEY,
             EQ_EDIT_EARPIECE_KEY, EQ_EDIT_BOTTOM_KEY,
-            EQ_AUTO_SUSPEND_KEY,
         )) {
             findPreference<Preference>(key)?.apply {
                 isVisible = eqEnabled
-                isEnabled = if (key == EQ_OUTPUT_KEY || key == EQ_AUTO_SUSPEND_KEY) known else childrenEnabled
+                isEnabled = childrenEnabled
             }
         }
-        findPreference<Preference>(EQ_FORGET_OUTPUT_KEY)?.isVisible = eqEnabled && external && known
+        findPreference<Preference>(EQ_OUTPUT_KEY)?.apply {
+            isVisible = true
+            isEnabled = known
+        }
+        findPreference<Preference>(EQ_AUTO_SUSPEND_KEY)?.apply {
+            isVisible = true
+            isEnabled = known
+        }
+        findPreference<Preference>(EQ_FORGET_OUTPUT_KEY)?.isVisible = external && known
 
         findPreference<Preference>(EQ_EDIT_EARPIECE_KEY)?.summary = eqSummary(0)
         findPreference<Preference>(EQ_EDIT_BOTTOM_KEY)?.summary = eqSummary(1)

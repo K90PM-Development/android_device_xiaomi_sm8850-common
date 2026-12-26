@@ -160,12 +160,15 @@ internal class EqSettings(
             Settings.System.putFloatForUser(resolver, preampKey(spk), preamp, user)
             Settings.System.putIntForUser(resolver, bandCountKey(spk), n, user)
         } else {
-            putPrefString(if (spk == 0) "gains_$n" else "b_gains_$n", text)
-            RouteProfilesUi.putPrefFloat(
-                resolver, profileId, profileKey(preampKey(spk)), preamp,
-            )
-            RouteProfilesUi.putPrefInt(
-                resolver, profileId, profileKey(bandCountKey(spk)), n,
+            val gKey = if (spk == 0) "gains_$n" else "b_gains_$n"
+            RouteProfilesUi.putPrefs(
+                resolver,
+                profileId,
+                mapOf(
+                    gKey to text,
+                    profileKey(preampKey(spk)) to preamp.toDouble(),
+                    profileKey(bandCountKey(spk)) to n,
+                ),
             )
         }
     }
@@ -262,10 +265,19 @@ internal object RouteProfilesUi {
         prefs(resolver, id).takeIf { it.has(key) }?.optString(key)
 
     private fun put(resolver: ContentResolver, id: String, key: String, value: Any) {
+        putPrefs(resolver, id, mapOf(key to value))
+    }
+
+    fun putPrefs(resolver: ContentResolver, id: String, updates: Map<String, Any>) {
         val store = readStore(resolver)
-        val entry = store.optJSONObject(id) ?: JSONObject()
+        val entry = store.optJSONObject(id) ?: JSONObject().apply {
+            val name = activeName(resolver)
+            if (name.isNotEmpty()) put("name", name)
+        }
         val values = entry.optJSONObject("prefs") ?: JSONObject()
-        values.put(key, value)
+        for ((k, v) in updates) {
+            values.put(k, v)
+        }
         entry.put("prefs", values)
         store.put(id, entry)
         writeStore(resolver, store)
