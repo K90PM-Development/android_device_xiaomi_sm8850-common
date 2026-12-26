@@ -383,8 +383,6 @@ on post-fs-data
     # Create /data/time folder for time-services
     mkdir /data/vendor/time/ 0700 system system
 
-    setprop vold.post_fs_data_done 1
-
     #Create a folder for SRS to be able to create a usercfg file
     #mkdir /data/data/media 0770 media media
 
@@ -450,6 +448,8 @@ on post-fs-data
 
     #Create the directory used by qrtr-lookup
     mkdir /data/vendor/qrtr 0775 system system
+
+    setprop vold.post_fs_data_done 1
 
 service nqnfcinfo /system/vendor/bin/nqnfcinfo
     class late_start
@@ -889,10 +889,6 @@ service bugreport /system/bin/dumpstate -d -p -B -z -o /data/user_de/0/com.andro
     disabled
     oneshot
     keycodes 114 115 116
-
-#Set GPU Opengles version
-on property:vendor.opengles.version=*
-    setprop ro.opengles.version ${vendor.opengles.version}
 
 #Set gpu available frequencies property
 on property:vendor.gpu.available_frequencies=*
