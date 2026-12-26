@@ -430,7 +430,7 @@ on post-fs-data
     chmod 0660 /dev/ir_spi
     chown system system /dev/ir_spi
     # add wlan log output path
-    mkdir /data/vendor/wlan_logs 0777 root shell
+    mkdir /data/vendor/wlan_logs 0770 root wifi
 
     #QCC mode configuration
     setprop vendor.qti.qcc.oper.mode 4
@@ -635,10 +635,7 @@ on property:sys.shutdown.requested=*
 # on property:vold.decrypt=trigger_restart_framework
 #    start vendor.cnss_diag
 
-# enable root version wlan log
-on property:ro.debuggable=1 && property:persist.vendor.performance.disable.wlan_logs=
-    setprop persist.vendor.cnss_diag.enable true
-    setprop persist.vendor.tcpdump.enable true
+# Do not auto-enable cnss_diag/tcpdump on userdebug/eng boots; toggle explicitly when debugging.
 
 # adapt tcpdump and cnss_diag
 service vendor.cnss_diag /system/vendor/bin/cnss_diag -q -f -t HELIUM
@@ -663,12 +660,10 @@ service vendor.tcpdump /vendor/bin/tcpdump -i any -W 3 -C 5 -s 134 -w /data/vend
     oneshot
 
 on property:persist.vendor.tcpdump.enable=true
-    exec - root -- /system_ext/bin/conn_info -i
     start vendor.tcpdump
 
 on property:persist.vendor.tcpdump.enable=false
     stop vendor.tcpdump
-    exec - root -- /system_ext/bin/conn_info -r
 
 service vendor.nv_mac /vendor/bin/nv_mac
     class late_start
@@ -711,10 +706,8 @@ service vendor.sniffer.circular /vendor/bin/tcpdump -i wlan0 -W 3 -C 300 -w /dat
 
 on property:vendor.hardware.wlan.runtcpdump=stop
      stop vendor.tcpdump
-     exec - root -- /system_ext/bin/conn_info -r
 
 on property:vendor.hardware.wlan.runtcpdump=start
-     exec - root -- /system_ext/bin/conn_info -i
      start vendor.tcpdump
 
 on property:vendor.hardware.wlan.runsniffer=stop
