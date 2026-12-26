@@ -42,7 +42,12 @@ class TorchMonitorApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        cameraManager = getSystemService(CameraManager::class.java)
+        val manager = getSystemService(CameraManager::class.java)
+        if (manager == null) {
+            Log.e(TAG, "CameraManager unavailable")
+            return
+        }
+        cameraManager = manager
         SystemProperties.set(TORCH_PROP, "0")
 
         handlerThread = HandlerThread(TAG).apply { start() }
