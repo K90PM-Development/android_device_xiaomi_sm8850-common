@@ -15,7 +15,7 @@
         </interface>
     </hal>
     <hal format="aidl" optional="true">
-        <name>vendor.qti.qegahal.IQegahal</name>
+        <name>vendor.qti.qegahal</name>
         <interface>
             <name>IQegahal</name>
             <instance>default</instance>
