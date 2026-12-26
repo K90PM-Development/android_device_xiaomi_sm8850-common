@@ -16,10 +16,10 @@ class BypassChargingReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             Intent.ACTION_POWER_DISCONNECTED -> {
-                BypassChargingUtils.disableIfActive("charger disconnected")
+                BypassChargingUtils.disableIfActive(context, "charger disconnected")
             }
             Intent.ACTION_BATTERY_LOW -> {
-                BypassChargingUtils.disableIfActive("battery low")
+                BypassChargingUtils.disableIfActive(context, "battery low")
             }
             Intent.ACTION_POWER_CONNECTED -> Unit
             else -> return

@@ -15,10 +15,11 @@ import java.io.IOException
 
 object BypassChargingUtils {
     private const val TAG = "BypassChargingUtils"
+    private const val PREFS_NAME = "bypass_charging"
+    private const val KEY_ENABLED = "enabled"
     private const val VOTER_CLIENT = "bypass"
     private const val CMD_BYPASS_ON = "$VOTER_CLIENT all 0"
     private const val CMD_BYPASS_OFF = "$VOTER_CLIENT all 1"
-    private const val ACTIVE_VOTE_MARKER = "eff_client:$VOTER_CLIENT 0"
 
     const val MIN_BATTERY_LEVEL = 10
 
@@ -28,22 +29,32 @@ object BypassChargingUtils {
     private fun resolveNode(): File =
         if (PRIMARY_NODE.exists()) PRIMARY_NODE else FALLBACK_NODE
 
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
     fun isSupported(): Boolean {
         val node = resolveNode()
         return node.exists() && node.canWrite()
     }
 
-    fun isBypassEnabled(): Boolean {
-        val node = resolveNode()
-        if (!node.exists() || !node.canRead()) return false
-        return try {
-            node.readText().lineSequence().any { line ->
-                line.trim().endsWith(ACTIVE_VOTE_MARKER)
-            }
-        } catch (e: IOException) {
-            Log.e(TAG, "Failed to read $node", e)
-            false
+    /*
+     * The MCA voter reports the *last* client that voted as the effective
+     * client, not the client that decided the result (see mca_vote_and() and
+     * mca_vote_or() in mca_voter.c).  The sysfs readback therefore cannot tell
+     * us whether our own "bypass" vote is still active, so keep the state here
+     * and only use the node for writes.
+     */
+    fun isBypassEnabled(context: Context): Boolean {
+        if (!prefs(context).getBoolean(KEY_ENABLED, false)) return false
+
+        // Our vote is 0, so charging can only be reported as enabled on every
+        // charger type if the vote is gone (e.g. after a reboot).
+        val results = readEffectiveResults()
+        if (results.isNotEmpty() && results.all { it == 1 }) {
+            prefs(context).edit().putBoolean(KEY_ENABLED, false).apply()
+            return false
         }
+        return true
     }
 
     fun isChargerConnected(context: Context): Boolean {
@@ -61,7 +72,27 @@ object BypassChargingUtils {
         return (level * 100) / scale
     }
 
-    fun setBypassEnabled(enabled: Boolean): Boolean {
+    fun setBypassEnabled(context: Context, enabled: Boolean): Boolean {
+        if (!writeVote(enabled)) return false
+        prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
+        return true
+    }
+
+    fun disableIfActive(context: Context, reason: String) {
+        if (isBypassEnabled(context)) {
+            Log.i(TAG, "Disabling bypass charging ($reason)")
+        }
+        reset(context)
+    }
+
+    fun reset(context: Context) {
+        prefs(context).edit().putBoolean(KEY_ENABLED, false).apply()
+        if (isSupported()) {
+            writeVote(false)
+        }
+    }
+
+    private fun writeVote(enabled: Boolean): Boolean {
         val node = resolveNode()
         if (!node.exists() || !node.canWrite()) {
             Log.w(TAG, "Sysfs node $node is not writable")
@@ -70,11 +101,6 @@ object BypassChargingUtils {
         val command = if (enabled) CMD_BYPASS_ON else CMD_BYPASS_OFF
         return try {
             node.writeText(command)
-            val actual = isBypassEnabled()
-            if (actual != enabled) {
-                Log.w(TAG, "Bypass state mismatch after '$command': expected=$enabled actual=$actual")
-                return false
-            }
             Log.i(TAG, "Bypass charging ${if (enabled) "enabled" else "disabled"} ($command)")
             true
         } catch (e: IOException) {
@@ -83,11 +109,16 @@ object BypassChargingUtils {
         }
     }
 
-    fun disableIfActive(reason: String) {
-        if (!isSupported()) return
-        if (isBypassEnabled()) {
-            Log.i(TAG, "Disabling bypass charging ($reason)")
-            setBypassEnabled(false)
+    private fun readEffectiveResults(): List<Int> {
+        val node = resolveNode()
+        if (!node.exists() || !node.canRead()) return emptyList()
+        return try {
+            node.readText().lineSequence()
+                .mapNotNull { line -> line.trim().substringAfterLast(' ').toIntOrNull() }
+                .toList()
+        } catch (e: IOException) {
+            Log.e(TAG, "Failed to read $node", e)
+            emptyList()
         }
     }
 }

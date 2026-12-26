@@ -70,7 +70,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
         // Charging thermal cutoff
         ChargingThermalUtils.restore(context)
         // Clear any stale bypass charging vote on boot
-        BypassChargingUtils.disableIfActive("boot")
+        BypassChargingUtils.reset(context)
     }
 
     companion object {
