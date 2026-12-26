@@ -489,13 +489,12 @@ internal class MiSoundController private constructor(
         }
 
         // Disable inactive engine before enabling Dolby.
-        if (miSound != null) {
-            if (!miSound.hasControl()) {
-                throw ControlLostException("MiSoundAudioEffect does not own control")
-            }
-            if (expectedMiSoundEnabled != false) {
-                disableMiSoundHandle(miSound)
-            }
+        val miSoundOwned = miSound != null && miSound.hasControl()
+        if (miSound != null && !miSoundOwned) {
+            Log.w(TAG, "MiSoundAudioEffect lacks control; continuing in Dolby Classic mode")
+        }
+        if (miSound != null && miSoundOwned && expectedMiSoundEnabled != false) {
+            disableMiSoundHandle(miSound)
         }
 
         val justEnabled = expectedDolbyEnabled != true
@@ -504,7 +503,7 @@ internal class MiSoundController private constructor(
             expectedDolbyEnabled = true
         }
 
-        if (boseEnabled && miSound != null && lastMiSoundVolume != volume) {
+        if (boseEnabled && miSound != null && miSoundOwned && lastMiSoundVolume != volume) {
             miSound.setVolume(volume)
             lastMiSoundVolume = volume
         }
