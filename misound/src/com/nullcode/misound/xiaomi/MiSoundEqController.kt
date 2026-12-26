@@ -15,8 +15,10 @@ import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
 import android.net.Uri
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.UserHandle
 import android.provider.Settings
+import android.view.Display
 import android.util.Log
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.DEFAULT_EQ_ENABLED
 import com.nullcode.misound.xiaomi.MiSoundConstants.Companion.SETTING_KEY_EQ_APPLY_BACK
@@ -55,7 +57,8 @@ import org.json.JSONObject
  */
 internal class MiSoundEqController private constructor(private val context: Context) {
     private val audioManager = context.getSystemService(AudioManager::class.java)!!
-    private val handler = Handler(context.mainLooper)
+    private val worker = HandlerThread(TAG).apply { start() }
+    private val handler = Handler(worker.looper)
     private var settingsObserver: ContentObserver? = null
     private var displayListener: DisplayManager.DisplayListener? = null
     private var deviceCallback: AudioDeviceCallback? = null
@@ -69,14 +72,19 @@ internal class MiSoundEqController private constructor(private val context: Cont
     }
 
     fun onBootCompleted() {
-        importDefaultsIfNeeded()
-        registerCallbacks()
-        evaluateOutput()
+        handler.post {
+            importDefaultsIfNeeded()
+            registerCallbacks()
+            evaluateOutput()
+        }
     }
 
     fun release() {
-        unregisterCallbacks()
-        MiSoundEqEngine.release()
+        handler.post {
+            unregisterCallbacks()
+            MiSoundEqEngine.release()
+            worker.quitSafely()
+        }
     }
 
     /** Re-reads settings and pushes them to the engine for the active profile. */
@@ -143,6 +151,7 @@ internal class MiSoundEqController private constructor(private val context: Cont
             override fun onDisplayAdded(displayId: Int) {}
             override fun onDisplayRemoved(displayId: Int) {}
             override fun onDisplayChanged(displayId: Int) {
+                if (displayId != Display.DEFAULT_DISPLAY) return
                 val s = EqSettings.active(resolver)
                 val phys = MiSoundEqEngine.physicalChannel(context, s, 0)
                 if (phys == lastPhys) return
