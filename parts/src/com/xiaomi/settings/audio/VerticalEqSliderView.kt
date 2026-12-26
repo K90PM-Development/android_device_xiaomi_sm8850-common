@@ -153,7 +153,14 @@ class VerticalEqSliderView @JvmOverloads constructor(
                 updateFromY(event.y)
                 return true
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+            MotionEvent.ACTION_UP -> {
+                parent?.requestDisallowInterceptTouchEvent(false)
+                dragging = false
+                invalidate()
+                performClick()
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
                 parent?.requestDisallowInterceptTouchEvent(false)
                 dragging = false
                 invalidate()
@@ -161,6 +168,11 @@ class VerticalEqSliderView @JvmOverloads constructor(
             }
         }
         return super.onTouchEvent(event)
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
     }
 
     private fun updateFromY(y: Float) {
