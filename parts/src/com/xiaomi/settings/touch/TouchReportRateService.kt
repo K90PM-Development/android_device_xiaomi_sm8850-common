@@ -30,7 +30,7 @@ class TouchReportRateService : Service() {
                 if (DEBUG) Log.d(TAG, "onReceive: ${intent.action}")
                 if (intent.action == Intent.ACTION_SCREEN_ON) {
                     if (DEBUG) Log.d(TAG, "Screen on, restoring touch report rate")
-                    handler.post { applyReportRate(this@TouchReportRateService) }
+                    applyReportRate(this@TouchReportRateService)
                 }
             }
         }
@@ -53,7 +53,13 @@ class TouchReportRateService : Service() {
             settingObserver,
             UserHandle.USER_CURRENT,
         )
-        registerReceiver(screenStateReceiver, IntentFilter(Intent.ACTION_SCREEN_ON), null, handler)
+        registerReceiver(
+            screenStateReceiver,
+            IntentFilter(Intent.ACTION_SCREEN_ON),
+            null,
+            handler,
+            Context.RECEIVER_NOT_EXPORTED,
+        )
         handler.post { applyReportRate(this) }
     }
 
@@ -107,7 +113,7 @@ class TouchReportRateService : Service() {
         fun startService(context: Context) {
             context.startServiceAsUser(
                 Intent(context, TouchReportRateService::class.java),
-                UserHandle.CURRENT,
+                UserHandle.SYSTEM,
             )
         }
     }

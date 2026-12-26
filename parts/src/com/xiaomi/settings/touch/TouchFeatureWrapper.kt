@@ -23,22 +23,24 @@ object TouchFeatureWrapper {
             touchFeature = null
         }
 
-    @Synchronized
-    private fun getTouchFeature(): ITouchFeature? =
-        touchFeature
-            ?: runCatching {
-                val fqName = "${ITouchFeature.DESCRIPTOR}/default"
-                val binder =
-                    android.os.Binder.allowBlocking(
-                        ServiceManager.waitForDeclaredService(fqName)
-                    )
-                ITouchFeature.Stub.asInterface(binder).apply {
+    private fun getTouchFeature(): ITouchFeature? {
+        touchFeature?.let { return it }
+        val fqName = "${ITouchFeature.DESCRIPTOR}/default"
+        val candidate =
+            runCatching {
+                val binder = ServiceManager.checkService(fqName) ?: return null
+                ITouchFeature.Stub.asInterface(android.os.Binder.allowBlocking(binder)).apply {
                     asBinder().linkToDeath(deathRecipient, 0)
                 }
             }
-            .onSuccess { touchFeature = it }
             .onFailure { e -> Log.e(TAG, "getTouchFeature failed!", e) }
-            .getOrNull()
+            .getOrNull() ?: return null
+        synchronized(this) {
+            touchFeature?.let { return it }
+            touchFeature = candidate
+            return candidate
+        }
+    }
 
     fun isServiceAvailable(): Boolean =
         ServiceManager.isDeclared("${ITouchFeature.DESCRIPTOR}/default")
