@@ -102,7 +102,7 @@
      Note: the default AOSP Android does not support multiple networks on the same Aware NDI.
      Enabling this configuration will restore legacy behavior but may result in incorrect behavior.
      -->
-    <bool name="config_wifiAllowMultipleNetworksOnSameAwareNdi">true</bool>
+    <bool name="config_wifiAllowMultipleNetworksOnSameAwareNdi">false</bool>
 
     <!-- Whether we should apply APF filters on non primary STA connections when STA + STA is active.
          Defaults to false since most wifi chips cannot support concurrent APF filter set needed for STA + STA-->
@@ -163,6 +163,6 @@
          the locale language is "all", then the character set will apply to all locale languages
          that do not specify their own character set. -->
     <string-array name="config_wifiCharsetsForSsidTranslation" translatable="false">
-        <item>all,GBK</item>
+        <item>zh,GBK</item>
     </string-array>
 </resources>
