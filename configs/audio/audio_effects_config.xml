@@ -117,5 +117,8 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
             <apply effect="acoustic_echo_canceler"/>
             <apply effect="noise_suppression"/>
         </stream>
+        <stream type="voice_recognition">
+            <apply effect="noise_suppression"/>
+        </stream>
     </preprocess>
 </audio_effects_conf>
