@@ -5,14 +5,19 @@ STATUS_FILE=$V4A_DIR/shm_status.bin
 PARAMS_FILE=$V4A_DIR/shm_params.bin
 BULK_FILE=$V4A_DIR/shm_bulk.bin
 
-mkdir -p "$V4A_DIR/kernel"
+mkdir -p "$V4A_DIR/kernel" || exit 1
 
 create_file() {
     file="$1"
     size="$2"
+    tmp="${file}.tmp"
 
     if [ ! -f "$file" ] || [ "$(stat -c %s "$file" 2>/dev/null)" != "$size" ]; then
-        dd if=/dev/zero of="$file" bs="$size" count=1 2>/dev/null
+        if ! dd if=/dev/zero of="$tmp" bs="$size" count=1 2>/dev/null; then
+            rm -f "$tmp"
+            exit 1
+        fi
+        mv -f "$tmp" "$file" || { rm -f "$tmp"; exit 1; }
     fi
 }
 
