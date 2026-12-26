@@ -15,9 +15,11 @@ import android.os.UserHandle
 object VisDisplayFeature {
     private const val PROP_DUALDPU_SUPPORT = "ro.vendor.display.dualDPU.support"
 
-    fun isSupported(): Boolean =
-        UserHandle.myUserId() == 0 &&
-            SystemProperties.getBoolean(PROP_DUALDPU_SUPPORT, false)
+    fun isSupported(): Boolean {
+        if (UserHandle.myUserId() != 0) return false
+        val value = SystemProperties.get(PROP_DUALDPU_SUPPORT, "")
+        return value.isNotEmpty() && value != "0" && !value.equals("false", ignoreCase = true)
+    }
 
     fun configure(context: Context) {
         val state = if (isSupported()) {

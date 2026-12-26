@@ -150,7 +150,7 @@ class VisDisplayService : Service() {
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_USER_PRESENT)
         }
-        registerReceiver(screenReceiver, filter, null, handler, RECEIVER_EXPORTED)
+        registerReceiver(screenReceiver, filter, null, handler, RECEIVER_NOT_EXPORTED)
         store.registerListener(prefListener)
         try {
             ActivityTaskManager.getService().registerTaskStackListener(taskListener)
@@ -282,6 +282,10 @@ class VisDisplayService : Service() {
     ) {
         if (!hal.isAvailable()) {
             Log.w(TAG, "IVisdisplaysrv unavailable, cannot apply $target")
+            dualDpuActive = false
+            appliedPreset = VisDisplayPreset.OFF
+            appliedGex = -1
+            appliedLut = -1
             refreshRate.restoreIfLocked()
             store.updateRuntime(VisDisplayPreset.OFF, -1, isManual, "HAL unavailable")
             return
@@ -307,11 +311,16 @@ class VisDisplayService : Service() {
             } catch (_: InterruptedException) {
                 Thread.currentThread().interrupt()
             }
+        } else if (!target.requiresDualDpu && dualDpuActive) {
+            if (!hal.setDualDpu(false)) {
+                Log.w(TAG, "Failed to restore Partial Update while switching to $target")
+            }
+            dualDpuActive = false
         }
 
         val cmd = target.buildCommand(gex, lut)
         val ret = hal.invokeStr(cmd)
-        val uc = hal.queryUsecaseId() ?: -1
+        val uc = if (hal.isAvailable()) hal.queryUsecaseId() ?: -1 else -1
         if (ret == null) {
             Log.e(TAG, "Failed to invoke $target ($cmd)")
             disableD2()
@@ -350,7 +359,7 @@ class VisDisplayService : Service() {
         appliedPreset = VisDisplayPreset.OFF
         appliedGex = -1
         appliedLut = -1
-        val uc = hal.queryUsecaseId() ?: -1
+        val uc = if (hal.isAvailable()) hal.queryUsecaseId() ?: -1 else -1
         Log.i(TAG, "Disabled D2 (uc=$uc)")
         store.updateRuntime(VisDisplayPreset.OFF, uc, false, null)
     }

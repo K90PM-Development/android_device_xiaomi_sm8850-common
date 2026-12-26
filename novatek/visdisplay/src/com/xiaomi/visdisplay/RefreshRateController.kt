@@ -8,6 +8,7 @@ package com.xiaomi.visdisplay
 import android.content.ContentResolver
 import android.content.Context
 import android.hardware.display.DisplayManager
+import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
 import android.view.Display
@@ -20,27 +21,42 @@ class RefreshRateController(
 ) {
     private val cr: ContentResolver = context.contentResolver
     private val displayManager: DisplayManager? = context.getSystemService(DisplayManager::class.java)
+    private var lockedTargetHz: Float? = null
 
     fun lockRefreshRate(targetHz: Float) {
         if (!store.rrLockActive) {
-            val minRr = Settings.System.getString(cr, KEY_MIN_RR)
-            val peakRr = Settings.System.getString(cr, KEY_PEAK_RR)
+            val minRr = Settings.System.getStringForUser(cr, KEY_MIN_RR, UserHandle.USER_CURRENT)
+            val peakRr = Settings.System.getStringForUser(cr, KEY_PEAK_RR, UserHandle.USER_CURRENT)
             store.saveRefreshRateBackup(minRr, peakRr)
             Log.i(TAG, "Saved refresh rate backup: min=$minRr peak=$peakRr")
         }
-        Settings.System.putFloat(cr, KEY_MIN_RR, targetHz)
-        Settings.System.putFloat(cr, KEY_PEAK_RR, targetHz)
+        lockedTargetHz = targetHz
+        Settings.System.putFloatForUser(cr, KEY_MIN_RR, targetHz, UserHandle.USER_CURRENT)
+        Settings.System.putFloatForUser(cr, KEY_PEAK_RR, targetHz, UserHandle.USER_CURRENT)
         waitForRefreshRate(targetHz)
     }
 
     fun restoreIfLocked() {
         if (!store.rrLockActive) return
-        val savedMin = store.readSavedMinRr() ?: DEFAULT_MIN_RR
+        val savedMin = store.readSavedMinRr()
         val savedPeak = store.readSavedPeakRr()
-        Settings.System.putString(cr, KEY_MIN_RR, savedMin)
-        Settings.System.putString(cr, KEY_PEAK_RR, savedPeak)
+        val locked = lockedTargetHz
+        val currentMin = Settings.System.getStringForUser(cr, KEY_MIN_RR, UserHandle.USER_CURRENT)
+        val currentPeak = Settings.System.getStringForUser(cr, KEY_PEAK_RR, UserHandle.USER_CURRENT)
+        if (locked == null || matchesHz(currentMin, locked)) {
+            Settings.System.putStringForUser(cr, KEY_MIN_RR, savedMin, UserHandle.USER_CURRENT)
+        }
+        if (locked == null || matchesHz(currentPeak, locked)) {
+            Settings.System.putStringForUser(cr, KEY_PEAK_RR, savedPeak, UserHandle.USER_CURRENT)
+        }
+        lockedTargetHz = null
         store.rrLockActive = false
         Log.i(TAG, "Restored refresh rate: min=$savedMin peak=$savedPeak")
+    }
+
+    private fun matchesHz(raw: String?, targetHz: Float): Boolean {
+        val parsed = raw?.toFloatOrNull() ?: return false
+        return abs(parsed - targetHz) <= 0.1f
     }
 
     private fun waitForRefreshRate(targetHz: Float) {
@@ -66,7 +82,6 @@ class RefreshRateController(
         private const val TAG = "VisDisplayRR"
         private const val KEY_MIN_RR = "min_refresh_rate"
         private const val KEY_PEAK_RR = "peak_refresh_rate"
-        private const val DEFAULT_MIN_RR = "0.0"
         private const val SETTLE_TIMEOUT_MS = 400L
         private const val SETTLE_POLL_MS = 25L
         private const val TOLERANCE_HZ = 2.0f
