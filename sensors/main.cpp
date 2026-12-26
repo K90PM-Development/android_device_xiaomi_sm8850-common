@@ -25,8 +25,15 @@ int main() {
 
     std::vector<std::unique_ptr<SensorNotifier>> notifiers;
     notifiers.push_back(std::make_unique<AodNotifier>(manager));
+    bool activated = false;
     for (const auto& notifier : notifiers) {
-        notifier->activate();
+        if (notifier->activate()) {
+            activated = true;
+        }
+    }
+    if (!activated) {
+        LOG(ERROR) << "no sensor notifier activated, exiting";
+        return EXIT_FAILURE;
     }
 
     ABinderProcess_joinThreadPool();

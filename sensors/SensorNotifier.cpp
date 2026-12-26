@@ -8,14 +8,35 @@
 #include "SensorNotifier.h"
 
 #include <android-base/logging.h>
+#include <sys/eventfd.h>
+#include <unistd.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <vector>
 
 using ::aidl::android::hardware::sensors::SensorInfo;
 
-SensorNotifier::SensorNotifier(std::shared_ptr<ISensorManager> manager) : mManager(manager) {}
+SensorNotifier::SensorNotifier(std::shared_ptr<ISensorManager> manager)
+    : mManager(std::move(manager)), mStopEventFd(eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC)) {
+    if (mStopEventFd.get() < 0) {
+        PLOG(ERROR) << "failed to create stop eventfd";
+    }
+}
 
 SensorNotifier::~SensorNotifier() {
+    stop();
+}
+
+void SensorNotifier::stop() {
+    mStop.store(true);
+    if (mStopEventFd.get() >= 0) {
+        uint64_t val = 1;
+        ssize_t rc = write(mStopEventFd.get(), &val, sizeof(val));
+        (void)rc;
+    }
     if (mThread.joinable()) {
-        mThread.detach();
+        mThread.join();
     }
 }
 
@@ -49,7 +70,7 @@ bool SensorNotifier::initializeSensorQueue(const std::string& typeAsString, bool
 }
 
 void SensorNotifier::enableSensor(bool enable) {
-    if (!mQueue || enable == mEnabled) {
+    if (!mQueue || enable == mEnabled.load()) {
         return;
     }
 
@@ -61,14 +82,16 @@ void SensorNotifier::enableSensor(bool enable) {
                    << " sensor: " << ret.getDescription();
         return;
     }
-    mEnabled = enable;
+    mEnabled.store(enable);
 }
 
-void SensorNotifier::activate() {
+bool SensorNotifier::activate() {
     if (!mQueue || mThread.joinable()) {
-        return;
+        return mThread.joinable();
     }
+    mStop.store(false);
     mThread = std::thread(&SensorNotifier::notify, this);
+    return true;
 }
 
 float getEventValue(const Event& e) {
