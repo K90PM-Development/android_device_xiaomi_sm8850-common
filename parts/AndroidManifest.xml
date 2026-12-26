@@ -33,7 +33,8 @@
         </receiver>
 
         <service
-            android:name=".touch.TouchReportRateService">
+            android:name=".touch.TouchReportRateService"
+            android:singleUser="true">
         </service>
 
         <receiver
