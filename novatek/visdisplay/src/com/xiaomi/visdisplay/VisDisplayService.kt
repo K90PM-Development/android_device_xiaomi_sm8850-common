@@ -324,7 +324,8 @@ class VisDisplayService : Service() {
         if (ret == null) {
             Log.e(TAG, "Failed to invoke $target ($cmd)")
             disableD2()
-            store.updateRuntime(VisDisplayPreset.OFF, uc, false, "invoke_str failed")
+            val postUc = if (hal.isAvailable()) hal.queryUsecaseId() ?: -1 else -1
+            store.updateRuntime(VisDisplayPreset.OFF, postUc, false, "invoke_str failed")
             return
         }
 

@@ -17,9 +17,11 @@ object VisDisplayFeature {
 
     fun isSupported(): Boolean {
         if (UserHandle.myUserId() != 0) return false
-        val value = SystemProperties.get(PROP_DUALDPU_SUPPORT, "")
-        return value.isNotEmpty() && value != "0" && !value.equals("false", ignoreCase = true)
+        val value = SystemProperties.get(PROP_DUALDPU_SUPPORT, "").trim().lowercase()
+        return value.isNotEmpty() && value !in FALSE_VALUES
     }
+
+    private val FALSE_VALUES = setOf("0", "false", "no", "off", "n")
 
     fun configure(context: Context) {
         val state = if (isSupported()) {
