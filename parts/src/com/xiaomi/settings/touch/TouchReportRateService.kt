@@ -26,14 +26,17 @@ class TouchReportRateService : Service() {
 
     private var retryCount = 0
 
-    private val applyRunnable = Runnable {
-        if (applyReportRate(this)) {
-            retryCount = 0
-        } else if (retryCount < MAX_RETRIES) {
-            retryCount++
-            handler.postDelayed(applyRunnable, RETRY_DELAY_MS)
+    private val applyRunnable =
+        object : Runnable {
+            override fun run() {
+                if (applyReportRate(this@TouchReportRateService)) {
+                    retryCount = 0
+                } else if (retryCount < MAX_RETRIES) {
+                    retryCount++
+                    handler.postDelayed(this, RETRY_DELAY_MS)
+                }
+            }
         }
-    }
 
     private val stateReceiver =
         object : BroadcastReceiver() {
