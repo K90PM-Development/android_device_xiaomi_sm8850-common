@@ -5,10 +5,13 @@
 
 package com.xiaomi.settings.battery
 
+import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.service.quicksettings.TileService
 import android.util.Log
 import java.io.File
 import java.io.IOException
@@ -25,6 +28,10 @@ object BypassChargingUtils {
 
     private val PRIMARY_NODE = File("/sys/class/xm_power/charger/charge_interface/charge_enable")
     private val FALLBACK_NODE = File("/sys/devices/platform/soc/soc:mca_charge_interface/charge_enable")
+    private val EFFECTIVE_CLIENT_REGEX = Regex("""eff_client:\S+\s+(-?\d+)""")
+
+    @Volatile private var batteryMonitor: BroadcastReceiver? = null
+    @Volatile private var batteryMonitorContext: Context? = null
 
     private fun resolveNode(): File =
         if (PRIMARY_NODE.exists()) PRIMARY_NODE else FALLBACK_NODE
@@ -75,20 +82,67 @@ object BypassChargingUtils {
     fun setBypassEnabled(context: Context, enabled: Boolean): Boolean {
         if (!writeVote(enabled)) return false
         prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
+        if (enabled) {
+            startBatteryMonitor(context)
+        } else {
+            stopBatteryMonitor()
+        }
         return true
     }
 
     fun disableIfActive(context: Context, reason: String) {
-        if (isBypassEnabled(context)) {
-            Log.i(TAG, "Disabling bypass charging ($reason)")
+        if (!isBypassEnabled(context)) {
+            stopBatteryMonitor()
+            return
         }
+        Log.i(TAG, "Disabling bypass charging ($reason)")
         reset(context)
     }
 
     fun reset(context: Context) {
+        stopBatteryMonitor()
         prefs(context).edit().putBoolean(KEY_ENABLED, false).apply()
         if (isSupported()) {
             writeVote(false)
+        }
+    }
+
+    @Synchronized
+    private fun startBatteryMonitor(context: Context) {
+        if (batteryMonitor != null) return
+        val appContext = context.applicationContext
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context, intent: Intent) {
+                val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+                val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+                if (level < 0 || scale <= 0) return
+                val percent = (level * 100) / scale
+                if (percent in 0 until MIN_BATTERY_LEVEL) {
+                    disableIfActive(appContext, "battery level $percent% < $MIN_BATTERY_LEVEL%")
+                    TileService.requestListeningState(
+                        appContext,
+                        ComponentName(appContext, BypassChargingTileService::class.java),
+                    )
+                }
+            }
+        }
+        appContext.registerReceiver(
+            receiver,
+            IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+            Context.RECEIVER_NOT_EXPORTED,
+        )
+        batteryMonitor = receiver
+        batteryMonitorContext = appContext
+    }
+
+    @Synchronized
+    private fun stopBatteryMonitor() {
+        val receiver = batteryMonitor ?: return
+        val appContext = batteryMonitorContext
+        batteryMonitor = null
+        batteryMonitorContext = null
+        if (appContext != null) {
+            runCatching { appContext.unregisterReceiver(receiver) }
         }
     }
 
@@ -113,8 +167,8 @@ object BypassChargingUtils {
         val node = resolveNode()
         if (!node.exists() || !node.canRead()) return emptyList()
         return try {
-            node.readText().lineSequence()
-                .mapNotNull { line -> line.trim().substringAfterLast(' ').toIntOrNull() }
+            EFFECTIVE_CLIENT_REGEX.findAll(node.readText())
+                .mapNotNull { it.groupValues[1].toIntOrNull() }
                 .toList()
         } catch (e: IOException) {
             Log.e(TAG, "Failed to read $node", e)

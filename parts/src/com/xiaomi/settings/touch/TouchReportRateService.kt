@@ -24,13 +24,28 @@ class TouchReportRateService : Service() {
     private lateinit var handler: Handler
     private lateinit var settingObserver: ContentObserver
 
-    private val screenStateReceiver =
+    private var retryCount = 0
+
+    private val applyRunnable = Runnable {
+        if (applyReportRate(this)) {
+            retryCount = 0
+        } else if (retryCount < MAX_RETRIES) {
+            retryCount++
+            handler.postDelayed(applyRunnable, RETRY_DELAY_MS)
+        }
+    }
+
+    private val stateReceiver =
         object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 if (DEBUG) Log.d(TAG, "onReceive: ${intent.action}")
-                if (intent.action == Intent.ACTION_SCREEN_ON) {
-                    if (DEBUG) Log.d(TAG, "Screen on, restoring touch report rate")
-                    applyReportRate(this@TouchReportRateService)
+                when (intent.action) {
+                    Intent.ACTION_SCREEN_ON,
+                    Intent.ACTION_USER_SWITCHED -> {
+                        retryCount = 0
+                        handler.removeCallbacks(applyRunnable)
+                        applyRunnable.run()
+                    }
                 }
             }
         }
@@ -54,13 +69,16 @@ class TouchReportRateService : Service() {
             UserHandle.USER_CURRENT,
         )
         registerReceiver(
-            screenStateReceiver,
-            IntentFilter(Intent.ACTION_SCREEN_ON),
+            stateReceiver,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_SWITCHED)
+            },
             null,
             handler,
             Context.RECEIVER_NOT_EXPORTED,
         )
-        handler.post { applyReportRate(this) }
+        handler.post(applyRunnable)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -70,8 +88,9 @@ class TouchReportRateService : Service() {
 
     override fun onDestroy() {
         if (DEBUG) Log.d(TAG, "onDestroy")
+        handler.removeCallbacks(applyRunnable)
         contentResolver.unregisterContentObserver(settingObserver)
-        unregisterReceiver(screenStateReceiver)
+        unregisterReceiver(stateReceiver)
         handlerThread.quitSafely()
         super.onDestroy()
     }
@@ -88,10 +107,12 @@ class TouchReportRateService : Service() {
 
         private const val MODE_GAME_MODE = 0
         private const val MODE_ACTIVE_MODE = 202
+        private const val RETRY_DELAY_MS = 500L
+        private const val MAX_RETRIES = 10
 
         fun isReportRateWritable(): Boolean = TouchFeatureWrapper.isServiceAvailable()
 
-        fun applyReportRate(context: Context) {
+        fun applyReportRate(context: Context): Boolean {
             val value =
                 Settings.System.getIntForUser(
                     context.contentResolver,
@@ -101,12 +122,12 @@ class TouchReportRateService : Service() {
                 )
             if (DEBUG) Log.d(TAG, "applyReportRate: $value")
 
-            if (value == 1) {
-                TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_GAME_MODE, 1)
-                TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_ACTIVE_MODE, 1)
+            return if (value == 1) {
+                TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_GAME_MODE, 1) &&
+                    TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_ACTIVE_MODE, 1)
             } else {
-                TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_ACTIVE_MODE, 0)
-                TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_GAME_MODE, 0)
+                TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_ACTIVE_MODE, 0) &&
+                    TouchFeatureWrapper.setModeValue(TOUCH_ID, MODE_GAME_MODE, 0)
             }
         }
 
