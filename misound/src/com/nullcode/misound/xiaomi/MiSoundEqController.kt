@@ -80,6 +80,11 @@ internal class MiSoundEqController private constructor(private val context: Cont
     }
 
     fun release() {
+        synchronized(Companion) {
+            if (instance === this) {
+                instance = null
+            }
+        }
         handler.post {
             unregisterCallbacks()
             MiSoundEqEngine.release()
