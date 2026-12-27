@@ -246,8 +246,13 @@ class ThermalSceneService : Service() {
 
     private fun isBypassChargingActive(): Boolean = try {
         val node = if (BYPASS_PRIMARY.exists()) BYPASS_PRIMARY else BYPASS_FALLBACK
-        node.exists() && node.canRead() && node.readText().lineSequence().any {
-            it.trim().endsWith(BYPASS_ACTIVE_MARKER)
+        if (!node.exists() || !node.canRead()) {
+            false
+        } else {
+            val results = EFFECTIVE_CLIENT_REGEX.findAll(node.readText())
+                .mapNotNull { it.groupValues[1].toIntOrNull() }
+                .toList()
+            results.isNotEmpty() && results.all { it == 0 }
         }
     } catch (e: IOException) {
         false
@@ -258,7 +263,7 @@ class ThermalSceneService : Service() {
     companion object {
         private const val TAG = "ThermalScene"
         private const val APP_DEBOUNCE_MS = 1000L
-        private const val BYPASS_ACTIVE_MARKER = "eff_client:bypass 0"
+        private val EFFECTIVE_CLIENT_REGEX = Regex("""eff_client:\S+\s+(-?\d+)""")
         private val SCONFIG = File("/sys/devices/virtual/thermal/thermal_message/sconfig")
         private val BYPASS_PRIMARY = File("/sys/class/xm_power/charger/charge_interface/charge_enable")
         private val BYPASS_FALLBACK = File("/sys/devices/platform/soc/soc:mca_charge_interface/charge_enable")
